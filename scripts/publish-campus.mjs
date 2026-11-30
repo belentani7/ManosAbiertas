@@ -3,7 +3,7 @@
  * GitHub Pages continues using campus/ directly. No duplicate curriculum source
  * is committed: public/campus/ is produced at build time.
  */
-import { cpSync, existsSync, mkdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { publishCurriculumHtml } from './generate-curriculum-html.mjs';
@@ -27,6 +27,13 @@ export function publishInstitutional(root = resolve(dirname(fileURLToPath(import
   for (const file of INSTITUTIONAL_FILES) {
     const from = join(root, file);
     if (!existsSync(from)) throw Error('Missing institutional source: ' + file);
+    // Never publish an unrelated artistic landing over the institutional home.
+    if (file === 'index.html') {
+      const html = readFileSync(from, 'utf8');
+      if (!/<title>\s*Manos Abiertas\b/i.test(html) || /<title>[^<]*JUDAS ERA/i.test(html)) {
+        throw new Error('Institutional home identity mismatch: refusing to overwrite public/index.html');
+      }
+    }
     const target = join(root, 'public', file);
     mkdirSync(dirname(target), { recursive: true });
     cpSync(from, target, { force: true });
