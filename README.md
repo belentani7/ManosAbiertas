@@ -35,7 +35,7 @@ y distintas lenguas. **PT > ES > EN > CA.**
 Requisitos: Node.js 20.9+ (recomendado Node 22) y pnpm 10. Next.js 16 no admite Node 18.
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev        # aplicación Next.js en http://localhost:3000
 ```
 
@@ -75,26 +75,6 @@ La entrega actual incluye unidades ampliadas de **Office sin Miedo**, **Puente P
 El contenido educativo es material de práctica. No constituye certificación institucional ni asesoramiento jurídico personalizado.
 
 
-## Uso
-
-Instala dependencias y ejecuta el proyecto:
-
-```powershell
-# Dependencias
-npm install
-
-# Desarrollo
-npm run dev
-
-# Pruebas
-npm test
-
-# Construcción de producción
-npm run build
-```
-
-Consulta `package.json` para la lista completa de scripts disponibles.
-
 
 ## Producto
 Página comercial: [`public/servicios.html`](public/servicios.html). Oferta, precios y contratación: [`plataforma/OFERTA.md`](plataforma/OFERTA.md), [`plataforma/precios.json`](plataforma/precios.json), [`plataforma/COBRO.md`](plataforma/COBRO.md) y [`plataforma/ONEPAGER.md`](plataforma/ONEPAGER.md).
@@ -103,9 +83,10 @@ Página comercial: [`public/servicios.html`](public/servicios.html). Oferta, pre
 
 Consulta la [ficha del producto](plataforma/FICHA.md) para las funciones y límites previstos.
 
-## Verificacion
+## Verificación antes de un PR
 
 ```bash
-npm install
-npm test
+pnpm run quality:check
 ```
+
+La verificación incluye lint, TypeScript, pruebas del currículo, idiomas, accesibilidad y build. Si cambias el campus estático, comprueba también sus enlaces y controles con teclado.
