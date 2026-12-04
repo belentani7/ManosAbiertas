@@ -215,7 +215,15 @@ if (process.argv.includes('--check')) {
   process.exit(0);
 }
 
-if (existsSync(outputDir)) await rm(outputDir, { recursive: true, force: true });
+if (!process.argv.includes('--force') && existsSync(manifestPath)) {
+  try {
+    verify();
+    process.exit(0);
+  } catch {
+    // Regenerar si la verificación previa detecta desajuste
+  }
+}
+
 await mkdir(join(outputDir, 'assets'), { recursive: true });
 await Promise.all([
   writeFile(join(outputDir, 'assets', 'styles.css'), css.trimStart()),
@@ -223,10 +231,18 @@ await Promise.all([
 ]);
 
 const catalog = buildCatalog();
-await Promise.all(platforms.map(([id]) => mkdir(join(outputDir, id), { recursive: true })));
-for (let index = 0; index < catalog.length; index += 250) {
-  const batch = catalog.slice(index, index + 250);
-  await Promise.all(batch.map((page) => writeFile(join(outputDir, page.platformId, page.slug), htmlPage(page))));
+for (const [id] of platforms) {
+  await mkdir(join(outputDir, id), { recursive: true });
+}
+for (let index = 0; index < catalog.length; index += 64) {
+  const batch = catalog.slice(index, index + 64);
+  await Promise.all(
+    batch.map(async (page) => {
+      const dir = join(outputDir, page.platformId);
+      await mkdir(dir, { recursive: true });
+      await writeFile(join(dir, page.slug), htmlPage(page));
+    })
+  );
 }
 
 const manifest = {
