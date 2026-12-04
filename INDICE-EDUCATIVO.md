@@ -13,7 +13,7 @@ personas que se reciclan.
 | Plataforma | Qué enseña | Enlace |
 |---|---|---|
 | **Open School** | Instituto digital universal | [open-school](https://open-school-gamma.vercel.app) |
-| **ManosAbiertas** | IA y ofimática para recién llegados | [ManosAbiertas](https://github.com/belentani7/ManosAbiertas) |
+| **ManosAbiertas** | IA y ofimática para recién llegados | [ManosAbiertas](https://www.belentani.es/ManosAbiertas/) |
 | **WILLIAMSCHOOL** | Escuela comunitaria (currículo Nepal) | [williamschool](https://williamschool.vercel.app) |
 | **UX Academy** | Diseño UX/Producto, trilingüe | [ux-academy](https://ux-academy-professional.vercel.app) |
 | **Aprende Brasil** | Educación para Brasil | [aprende-brasil](https://aprende-brasil.vercel.app/) |
