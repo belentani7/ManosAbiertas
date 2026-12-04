@@ -8,7 +8,7 @@ Formación **gratuita y práctica** para personas que llegan y necesitan herrami
 ofimática, inteligencia artificial aplicada, un currículum que funcione. Sin registro, sin
 coste, sin barreras innecesarias.
 
-El [sitio educativo público](https://www.belentani.es/ManosAbiertas/) y su [campus estático](https://www.belentani.es/ManosAbiertas/campus/) están disponibles. Para ejecutar la aplicación Next.js, consulta «Puesta en marcha» más abajo; su despliegue no forma parte del sitio estático.
+El [sitio educativo público](https://www.belentani.es/ManosAbiertas/) incluye [orientación](https://www.belentani.es/ManosAbiertas/orientacion.html) y el [campus estático](https://www.belentani.es/ManosAbiertas/campus/). También hay un [espejo estático en Vercel](https://manosabiertas-nine.vercel.app/). Para ejecutar la aplicación Next.js, consulta «Puesta en marcha» más abajo.
 
 ## Qué incluye
 

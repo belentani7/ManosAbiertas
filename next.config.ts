@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
   }),
   /* config options here */
   reactStrictMode: true,
+  // 8 CPUs con 16 GB agotan la zona V8 al prerenderizar ~874 páginas
+  // ("Zone Allocation failed"). Dos workers mantienen el build reproducible en
+  // esta máquina y siguen siendo suficientes en Vercel (2 cores).
+  experimental: { cpus: 2 },
   typescript: {
     // ignoreBuildErrors was previously `true`, which hides type errors and can ship
     // runtime bugs. Kept `false` to enforce type safety; fix any reported TS errors
