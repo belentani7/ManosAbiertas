@@ -8,7 +8,7 @@ Formación **gratuita y práctica** para personas que llegan y necesitan herrami
 ofimática, inteligencia artificial aplicada, un currículum que funcione. Sin registro, sin
 coste, sin barreras innecesarias.
 
-Publicación: pendiente. El despliegue en <https://manos-abiertas-psi.vercel.app> no está disponible en este momento; para usar la plataforma en local, consulta «Puesta en marcha» más abajo.
+El [sitio educativo público](https://www.belentani.es/ManosAbiertas/) incluye [orientación](https://www.belentani.es/ManosAbiertas/orientacion.html) y el [campus estático](https://www.belentani.es/ManosAbiertas/campus/). También hay un [espejo estático en Vercel](https://manosabiertas-nine.vercel.app/). Para ejecutar la aplicación Next.js, consulta «Puesta en marcha» más abajo.
 
 ## Qué incluye
 
@@ -56,7 +56,7 @@ vive en este repositorio: [`INDICE-EDUCATIVO.md`](INDICE-EDUCATIVO.md).
 | Plataforma | Que ensena | Enlace |
 |---|---|---|
 | Open School | Instituto digital universal | publicacion pendiente |
-| ManosAbiertas | IA y ofimatica para recien llegados | publicacion pendiente |
+| ManosAbiertas | IA y ofimática para recién llegados | [Sitio educativo](https://www.belentani.es/ManosAbiertas/) |
 | WILLIAMSCHOOL | Escuela comunitaria (curriculo Nepal) | https://williamschool.vercel.app |
 | UX Academy | Diseno UX/Producto, trilingue | https://ux-academy-professional.vercel.app |
 | Aprende Brasil | Educacion para Brasil | https://aprende-brasil.vercel.app/ |
