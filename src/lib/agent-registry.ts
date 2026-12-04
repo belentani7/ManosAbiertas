@@ -275,7 +275,7 @@ PERSONALIDAD:
 - Idioma: ${config.personality.language}
 
 OBJETIVOS:
-${config.goals.map(g => `- ${g}`).join('\n')}
+${config.goals.map((g: string) => `- ${g}`).join('\n')}
 
 CAPACIDADES:
 ${capabilities.join(', ')}

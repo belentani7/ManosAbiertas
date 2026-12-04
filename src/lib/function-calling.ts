@@ -396,7 +396,11 @@ functionRegistry.register(
       violencia_genero: { nombre: 'Violencia de Género', telefono: '016', descripcion: 'Atención a víctimas' },
       salud_mental: { nombre: 'Salud Mental', telefono: '024', descripcion: 'Línea de atención' }
     };
-    return { success: true, result: contacts[args.type || 'todos'] || contacts, metadata: {} };
+    const requestedType = typeof args.type === 'string' ? args.type : 'todos';
+    const selected = requestedType in contacts
+      ? contacts[requestedType as keyof typeof contacts]
+      : contacts;
+    return { success: true, result: selected, metadata: {} };
   }
 );
 
