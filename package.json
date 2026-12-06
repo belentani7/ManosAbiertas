@@ -5,7 +5,8 @@
   "license": "MIT",
   "packageManager": "pnpm@10.4.1",
   "overrides": {
-    "deepmerge-ts": "^8.0.2"
+    "deepmerge-ts": "^8.0.2",
+    "dompurify": "^3.5.0"
   },
   "scripts": {
     "dev": "next dev -p 3000",
@@ -137,5 +138,10 @@
   "homepage": "https://manos-abiertas-rho.vercel.app",
   "engines": {
     "node": ">=20.9.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "dompurify": "^3.5.0"
+    }
   }
 }
