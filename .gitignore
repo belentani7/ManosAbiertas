@@ -70,6 +70,9 @@ AUDITORIA_ESTADO.md
 # repo-forge
 .venv/
 
+# Archivos de chat archivados (contienen tokens de conversaciones OpenCode - no versionar)
+chats/
+
 # metadatos de desarrollo: locales, no versionados
 .cursor/
 .vscode/
