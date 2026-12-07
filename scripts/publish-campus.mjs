@@ -10,7 +10,7 @@ import { publishCurriculumHtml } from './generate-curriculum-html.mjs';
 
 export const CAMPUS_FILES = Object.freeze([
   'index.html', 'favicon.svg', 'tokens.css', 'app.js', 'course-core.mjs',
-  'course-viewer.mjs', 'sw.js', 'manifest.webmanifest',
+  'course-viewer.mjs', 'sw.js', 'manifest.webmanifest', 'belentani-edu-terminal.js',
 ]);
 export const CAMPUS_DIRECTORIES = Object.freeze(['cursos', 'voces']);
 
@@ -20,7 +20,7 @@ export const INSTITUTIONAL_FILES = Object.freeze([
   'empleo.html', 'recursos.html', 'proyecto.html',
   'assets/brand.css', 'assets/workshops.css', 'assets/workshops.js',
   'assets/site.js', 'assets/manos-symbol.svg', 'assets/plantilla-cv.txt',
-  'assets/a11y.css', 'assets/favicon.svg', 'brand/og-image.svg',
+  'assets/a11y.css', 'assets/favicon.svg', 'assets/belentani-edu-terminal.js', 'brand/og-image.svg',
 ]);
 
 export function publishInstitutional(root = resolve(dirname(fileURLToPath(import.meta.url)), '..')) {
