@@ -112,3 +112,7 @@ REPO.md
 CODE_OF_CONDUCT.md
 CONTRIBUTING.md
 .env*
+target/
+*.class
+!.env.example
+.vercel/
