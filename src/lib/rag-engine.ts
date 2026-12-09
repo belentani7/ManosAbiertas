@@ -38,10 +38,10 @@ export interface RAGConfig {
 }
 
 class InMemoryVectorStore {
-  private chunks: any[] = [];
+  private chunks: DocumentChunk[] = [];
   private embeddings: Map<string, number[]> = new Map();
 
-  async upsert(chunks: any[]): Promise<void> {
+  async upsert(chunks: DocumentChunk[]): Promise<void> {
     for (const chunk of chunks) {
       this.chunks = this.chunks.filter(c => c.id !== chunk.id);
       this.chunks.push(chunk);
@@ -59,13 +59,13 @@ class InMemoryVectorStore {
     return dot / (Math.sqrt(normA) * Math.sqrt(normB));
   }
 
-  async search(queryEmbedding: number[], topK: number, filter?: Record<string, any>): Promise<any[]> {
-    const results: any[] = [];
+  async search(queryEmbedding: number[], topK: number, filter?: Record<string, unknown>): Promise<SearchResult[]> {
+    const results: SearchResult[] = [];
     for (const chunk of this.chunks) {
       if (filter) {
         let match = true;
         for (const [key, value] of Object.entries(filter)) {
-          const metaValue = (chunk.metadata as any)[key];
+          const metaValue = (chunk.metadata as Record<string, unknown>)[key];
           if (Array.isArray(value)) {
             if (!value.includes(metaValue)) { match = false; break; }
           } else if (metaValue !== value) {
@@ -79,7 +79,7 @@ class InMemoryVectorStore {
       if (!embedding) continue;
       const score = this.cosineSimilarity(queryEmbedding, embedding);
       if (score >= 0.5) {
-        results.push({ chunk, score });
+        results.push({ chunk, score, rank: results.length });
       }
     }
     return results.sort((a, b) => b.score - a.score).slice(0, topK).map((r, i) => ({ chunk: r.chunk, score: r.score, rank: i }));
@@ -101,12 +101,12 @@ class InMemoryVectorStore {
 }
 
 export class RAGEngine {
-  private store: any;
-  private config: any;
+  private store: InMemoryVectorStore;
+  private config: RAGConfig;
   private chunkSize: number;
   private chunkOverlap: number;
 
-  constructor(_config: any = {}) {
+  constructor(_config: Partial<RAGConfig> = {}) {
     this.config = {
       embeddingModel: 'text-embedding-3-small',
       embeddingProvider: 'openai',
@@ -116,11 +116,12 @@ export class RAGEngine {
       topK: 10,
       similarityThreshold: 0.7,
       maxContextTokens: 4000,
-      rerankModel: 'cross-encoder/ms-marco-MiniLM-L-6-v2'
+      rerankModel: 'cross-encoder/ms-marco-MiniLM-L-6-v2',
+      ..._config
     };
-    this.chunkSize = 800;
-    this.chunkOverlap = 150;
-    this.store = { upsert: async () => {}, search: async () => [], delete: async () => {}, clear: async () => {}, count: async () => 0 };
+    this.chunkSize = this.config.chunkSize;
+    this.chunkOverlap = this.config.chunkOverlap;
+    this.store = new InMemoryVectorStore();
   }
 
   async initialize(): Promise<void> {
@@ -128,30 +129,30 @@ export class RAGEngine {
   }
 
   async embedText(_text: string): Promise<number[]> {
-    return new Array(1536).fill(0).map(() => Math.random());
+    return new Array(this.config.embeddingDimension).fill(0).map(() => Math.random());
   }
 
-  async indexResources(_resources: any[]): Promise<number> {
+  async indexResources(_resources: DocumentChunk[]): Promise<number> {
     return 0;
   }
 
-  async indexGuides(_guides: any[]): Promise<number> {
+  async indexGuides(_guides: DocumentChunk[]): Promise<number> {
     return 0;
   }
 
-  async search(query: string, _options: any = {}): Promise<any[]> {
+  async search(query: string, _options: Record<string, unknown> = {}): Promise<SearchResult[]> {
     return [];
   }
 
-  async generateContext(query: string, _options: any = {}): Promise<{ context: string; sources: any[] }> {
+  async generateContext(query: string, _options: Record<string, unknown> = {}): Promise<{ context: string; sources: SearchResult[] }> {
     return { context: '', sources: [] };
   }
 
-  async getStats(): Promise<any> {
+  async getStats(): Promise<{ totalChunks: number; storeType: string }> {
     return { totalChunks: 0, storeType: 'InMemoryVectorStore' };
   }
 
-  async healthCheck(): Promise<any> {
+  async healthCheck(): Promise<{ healthy: boolean; latencyMs: number; details: { store: string } }> {
     return { healthy: true, latencyMs: 0, details: { store: 'InMemoryVectorStore' } };
   }
 }
