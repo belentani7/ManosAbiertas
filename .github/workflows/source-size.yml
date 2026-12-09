@@ -1,4 +1,4 @@
-name: Minimum source size
+name: Minimum source and HTML size
 on:
   workflow_dispatch:
   pull_request:
@@ -10,11 +10,11 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
-      - name: Require 3000 estimated first-party source lines
+      - name: Require 3000 code lines plus 3000 HTML lines separately
         shell: bash
         run: |
           python3 - <<'PY'
-          """Minimum source-size gate; count tracked first-party source, not assets or scaffolding."""
+          """Independent 3000-line thresholds for tracked source and HTML."""
           import argparse
           import hashlib
           import json
@@ -23,40 +23,54 @@ jobs:
           from pathlib import Path
           
           MINIMUM = 3000
-          EXTENSIONS = {'.py','.js','.jsx','.ts','.tsx','.mjs','.cjs','.html','.css','.scss','.sass','.vue','.svelte','.java','.kt','.go','.rs','.c','.cpp','.h','.hpp','.cs','.rb','.php','.swift','.sql','.sh','.ps1','.glsl','.vert','.frag','.wgsl','.dart','.lua'}
+          HTML = {'.html','.htm'}
+          CODE = {'.py','.js','.jsx','.ts','.tsx','.mjs','.cjs','.css','.scss','.sass','.vue','.svelte','.java','.kt','.go','.rs','.c','.cpp','.h','.hpp','.cs','.rb','.php','.swift','.sql','.sh','.ps1','.glsl','.vert','.frag','.wgsl','.dart','.lua'}
           EXCLUDED = {'.git','.github','node_modules','vendor','dist','build','coverage','out','.next','target','generated','third_party','third-party','__pycache__','venv','.venv','tests','test','fixtures','examples','docs','backup','backups','archive','archives'}
           SKIP_NAME = re.compile(r'(^|[._-])(min|bundle|generated|spec|test|lock)([._-]|$)', re.I)
           
-          def count(root):
-              root = Path(root)
-              raw = subprocess.check_output(['git','-C',str(root),'ls-files','-z'])
+          def classify(name):
+              rel = Path(name)
+              if any(p.lower() in EXCLUDED for p in rel.parts[:-1]) or SKIP_NAME.search(rel.name):
+                  return None
+              suffix = rel.suffix.lower()
+              return 'html' if suffix in HTML else 'code' if suffix in CODE else None
+          
+          def measure(entries):
               seen = set()
-              lines = files = 0
-              for name in raw.decode('utf-8','surrogateescape').split('\0'):
-                  if not name:
+              counts = {'code':0,'html':0}
+              files = {'code':0,'html':0}
+              skipped = 0
+              for name, data in entries:
+                  kind = classify(name)
+                  if not kind:
                       continue
-                  rel = Path(name)
-                  if rel.suffix.lower() not in EXTENSIONS or any(p.lower() in EXCLUDED for p in rel.parts[:-1]) or SKIP_NAME.search(rel.name):
+                  if data is None or b'\0' in data:
+                      skipped += 1
                       continue
-                  path = root / rel
-                  if not path.is_file() or path.is_symlink() or path.stat().st_size > 2_000_000:
-                      continue
-                  data = path.read_bytes()
-                  if b'\0' in data:
-                      continue
-                  source = data.decode('utf-8','replace')
+                  source = data.decode('utf-8-sig','replace')
                   if re.search(r'(?im)^.{0,80}(?:@generated|auto.generated|do not edit)',source[:1000]):
                       continue
                   cleaned = [s.strip() for s in source.splitlines() if s.strip() and not s.lstrip().startswith(('# ','//','/*','*','<!--','-- '))]
                   if not cleaned:
                       continue
-                  digest = hashlib.sha256('\n'.join(cleaned).encode()).hexdigest()
+                  digest = (kind,hashlib.sha256('\n'.join(cleaned).encode()).hexdigest())
                   if digest in seen:
                       continue
                   seen.add(digest)
-                  lines += len(cleaned)
-                  files += 1
-              return {'path':str(root), 'source_lines_estimate':lines,'source_files':files,'minimum':MINIMUM,'deficit':max(0,MINIMUM-lines),'passes_size':lines>=MINIMUM}
+                  counts[kind] += len(cleaned)
+                  files[kind] += 1
+              return {'code_lines':counts['code'],'html_lines':counts['html'],'code_files':files['code'],'html_files':files['html'],'code_deficit':max(0,MINIMUM-counts['code']),'html_deficit':max(0,MINIMUM-counts['html']),'passes':min(counts.values())>=MINIMUM,'skipped_files':skipped}
+          
+          def count(root):
+              root = Path(root)
+              raw = subprocess.check_output(['git','-C',str(root),'ls-files','-z'])
+              def entries():
+                  for name in raw.decode('utf-8','surrogateescape').split('\0'):
+                      if not name or not classify(name):
+                          continue
+                      path = root / name
+                      yield name, path.read_bytes() if path.is_file() and not path.is_symlink() and path.stat().st_size <= 2000000 else None
+              return {'path':str(root),**measure(entries())}
           
           def main():
               parser = argparse.ArgumentParser()
@@ -64,7 +78,7 @@ jobs:
               args = parser.parse_args()
               result = count(args.repository)
               print(json.dumps(result,ensure_ascii=True))
-              raise SystemExit(0 if result['passes_size'] else 1)
+              raise SystemExit(0 if result['passes'] else 1)
           
           if __name__ == '__main__':
               main()
