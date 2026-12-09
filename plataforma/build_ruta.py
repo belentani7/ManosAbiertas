@@ -179,7 +179,7 @@ def render_html(data: dict) -> str:
 <script type="application/json" id="data">{blob}</script>
 <script>
 const DATA = JSON.parse(document.getElementById('data').textContent);
-const KEY = '[REDACTED_RUTA_V1]';
+const KEY = 'ROTATE_REQUIRED';
 const done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
 const app = document.getElementById('app');
 const langSel = document.getElementById('lang');
