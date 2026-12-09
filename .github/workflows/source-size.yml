@@ -1,0 +1,71 @@
+name: Minimum source size
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  source-size:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require 3000 estimated first-party source lines
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          """Minimum source-size gate; count tracked first-party source, not assets or scaffolding."""
+          import argparse
+          import hashlib
+          import json
+          import re
+          import subprocess
+          from pathlib import Path
+          
+          MINIMUM = 3000
+          EXTENSIONS = {'.py','.js','.jsx','.ts','.tsx','.mjs','.cjs','.html','.css','.scss','.sass','.vue','.svelte','.java','.kt','.go','.rs','.c','.cpp','.h','.hpp','.cs','.rb','.php','.swift','.sql','.sh','.ps1','.glsl','.vert','.frag','.wgsl','.dart','.lua'}
+          EXCLUDED = {'.git','.github','node_modules','vendor','dist','build','coverage','out','.next','target','generated','third_party','third-party','__pycache__','venv','.venv','tests','test','fixtures','examples','docs','backup','backups','archive','archives'}
+          SKIP_NAME = re.compile(r'(^|[._-])(min|bundle|generated|spec|test|lock)([._-]|$)', re.I)
+          
+          def count(root):
+              root = Path(root)
+              raw = subprocess.check_output(['git','-C',str(root),'ls-files','-z'])
+              seen = set()
+              lines = files = 0
+              for name in raw.decode('utf-8','surrogateescape').split('\0'):
+                  if not name:
+                      continue
+                  rel = Path(name)
+                  if rel.suffix.lower() not in EXTENSIONS or any(p.lower() in EXCLUDED for p in rel.parts[:-1]) or SKIP_NAME.search(rel.name):
+                      continue
+                  path = root / rel
+                  if not path.is_file() or path.is_symlink() or path.stat().st_size > 2_000_000:
+                      continue
+                  data = path.read_bytes()
+                  if b'\0' in data:
+                      continue
+                  source = data.decode('utf-8','replace')
+                  if re.search(r'(?im)^.{0,80}(?:@generated|auto.generated|do not edit)',source[:1000]):
+                      continue
+                  cleaned = [s.strip() for s in source.splitlines() if s.strip() and not s.lstrip().startswith(('# ','//','/*','*','<!--','-- '))]
+                  if not cleaned:
+                      continue
+                  digest = hashlib.sha256('\n'.join(cleaned).encode()).hexdigest()
+                  if digest in seen:
+                      continue
+                  seen.add(digest)
+                  lines += len(cleaned)
+                  files += 1
+              return {'path':str(root), 'source_lines_estimate':lines,'source_files':files,'minimum':MINIMUM,'deficit':max(0,MINIMUM-lines),'passes_size':lines>=MINIMUM}
+          
+          def main():
+              parser = argparse.ArgumentParser()
+              parser.add_argument('repository',nargs='?',default='.')
+              args = parser.parse_args()
+              result = count(args.repository)
+              print(json.dumps(result,ensure_ascii=True))
+              raise SystemExit(0 if result['passes_size'] else 1)
+          
+          if __name__ == '__main__':
+              main()
+          PY
