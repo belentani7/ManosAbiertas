@@ -368,15 +368,15 @@ function lessonBody({ moduleDir, moduleTitle, level, language, title, meta, mark
 `;
 }
 
-function moduleBody({ moduleDir, titles, lang }) {
+function moduleBody({ moduleDir, titles, levelTitles, lang }) {
   const language = LANGUAGE_BY_CODE.get(lang);
   const links = CURRICULUM_LEVELS.map((level) => {
-    const label = language.copy.level + ' ' + level;
+    const label = language.copy.level + ' ' + level + ' · ' + levelTitles[lang][level];
     const firstPath = `nivel-${level}/nivel-${level}-${lang}.html`;
     return `<li><a href="${escapeHtml(firstPath)}"><span>${escapeHtml(label)}</span><span aria-hidden="true">→</span></a></li>`;
   }).join('');
   const languages = CURRICULUM_PAGE_LANGUAGES.map((option) => {
-    const firstPath = `nivel-00/nivel-00-${option.code}.html`;
+    const firstPath = `index-${option.code}.html`;
     return `<a href="${escapeHtml(firstPath)}"${option.code === lang ? ' aria-current="page"' : ''} lang="${escapeHtml(option.lang)}">${escapeHtml(option.name)}</a>`;
   }).join('');
   const body = `
@@ -474,7 +474,7 @@ export function publishCurriculumHtml(root = resolve(dirname(fileURLToPath(impor
   const configPath = join(root, 'src/data/curriculum-modules.ts');
   const config = readFileSync(configPath, 'utf8');
   const modules = [...config.matchAll(/id:\s*'([^']+)'[\s\S]*?\bdir:\s*'([^']+)'/g)]
-    .map((match) => ({ id: match[1], dir: match[2], titles: {} }));
+    .map((match) => ({ id: match[1], dir: match[2], titles: {}, levelTitles: Object.fromEntries(CURRICULUM_PAGE_LANGUAGES.map(({code}) => [code, {}])) }));
   if (modules.length !== 8) throw new Error(`Expected 8 curriculum modules, found ${modules.length}`);
 
   mkdirSync(outputRoot, { recursive: true });
@@ -488,6 +488,7 @@ export function publishCurriculumHtml(root = resolve(dirname(fileURLToPath(impor
       for (const language of CURRICULUM_PAGE_LANGUAGES) {
         const source = sourceFiles(root, module.dir, level, language);
         const { title, levelLabel } = readTitle(source.markdown, level);
+        module.levelTitles[language.code][level] = title;
         module.titles[language.code] ??= level === '00'
           ? title
           : readTitle(sourceFiles(root, module.dir, '00', language).markdown, '00').title;
@@ -519,7 +520,7 @@ export function publishCurriculumHtml(root = resolve(dirname(fileURLToPath(impor
 
     for (const language of CURRICULUM_PAGE_LANGUAGES) {
       const moduleIndex = join(outputRoot, module.dir, `index-${language.code}.html`);
-      writeFileSync(moduleIndex, moduleBody({ moduleDir: module.dir, titles: module.titles, lang: language.code }));
+      writeFileSync(moduleIndex, moduleBody({ moduleDir: module.dir, titles: module.titles, levelTitles: module.levelTitles, lang: language.code }));
     }
   }
 
