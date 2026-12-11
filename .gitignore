@@ -39,6 +39,11 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
+# Accounts database (node:sqlite; regenerable, nunca commitear)
+data/manos-abiertas.db
+data/manos-abiertas.db-wal
+data/manos-abiertas.db-shm
+
 # Test
 coverage/
 playwright-report/
@@ -215,4 +220,9 @@ secrets.json
 *.log
 npm-debug.log*
 yarn-integrity
+
+# El template Python de arriba ignora lib/; el código de la app vive en src/lib/.
+# Estas negaciones van al final para ganar a la línea `lib/` anterior.
+!src/lib/
+!src/lib/**
 

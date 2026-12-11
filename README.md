@@ -25,6 +25,34 @@ La compilación publica **832 páginas de lección** a partir del currículo exi
 - Verificación: `pnpm build` y `pnpm test:core` regeneran y comprueban los 832 documentos, sus idiomas, navegación, enlaces, seguridad Markdown y textos no duplicados.
 - El enlace también está en el inicio y el campus estático para que se pueda encontrar sin conocer la ruta.
 
+## Cuentas, progreso y credenciales (opcional)
+
+La cuenta es **gratuita y opcional**: sin cuenta, el progreso sigue guardándose en el navegador
+(localStorage), como antes. Con cuenta (en [`/[locale]/cuenta`](src/app/[locale]/cuenta/page.tsx))
+el progreso se sincroniza entre dispositivos y se pueden emitir credenciales verificables.
+Mismo patrón que Secure-T (merge del 2026-12-11) adaptado a Next.js — sin servidor Express nuevo:
+
+- **API:** `POST /api/auth/register|login|logout`, `GET /api/auth/me`, `GET|POST /api/me/progress`,
+  `GET|POST /api/me/credentials`, `GET /api/credentials/:code` (verificación pública),
+  `GET /api/me/notifications`, `POST /api/me/notifications/read-all`, `GET /api/me/export`,
+  `DELETE /api/me`, `GET /api/admin/stats|users`, `PATCH /api/admin/users/:id/role`.
+- **Seguridad:** contraseñas con `scrypt`, sesión con cookie HttpOnly `ma_session`
+  (token guardado hasheado), límite de intentos de login, rutas limitadas por
+  `middleware.ts` y cabeceras `no-store` en la API.
+- **Base de datos:** SQLite propio con `node:sqlite` en `data/manos-abiertas.db`
+  (ignorado por Git; se crea al arrancar). Ruta configurable con `MANOS_ABIERTAS_DB`.
+  No sustituye a Prisma: los cursos se siguen leyendo de `prisma/dev.db`.
+- **Administrador inicial:** define `MANOS_ADMIN_EMAIL` y `MANOS_ADMIN_PASSWORD`
+  (≥10 caracteres) antes del primer arranque; se crea solo si no existe.
+- **Credenciales:** código `MA-XXXXX-XXXXX` verificable en `/[locale]/verificar/:code`.
+  Solo se emiten si todas las lecciones requeridas están marcadas. Son registros de
+  práctica verificables, **no** titulaciones oficiales.
+- **Verificación:** `pnpm test:core` incluye `tests/core/accounts.test.mjs`;
+  con el servidor levantado, `pnpm e2e:accounts` recorre registro → progreso → credencial.
+- **Limitación:** la persistencia exige un host Node con disco escribible y
+  `node:sqlite` disponible (Node ≥22, igual que Secure-T). En un despliegue
+  estático/sin servidor las rutas de cuenta no persisten aunque la página se renderice.
+
 ## Accesibilidad
 
 Es parte del objetivo, no un extra: el público incluye personas con poca familiaridad digital
