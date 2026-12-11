@@ -40,3 +40,28 @@ test('all registered locales resolve safely and the current fallback gap cannot 
   }
   t.diagnostic(`${direct.size}/${LANGUAGE_COUNT} locales have direct dictionaries; fallback-only: ${fallbackLocales.join(', ') || 'none'}`);
 });
+
+
+test('fully authored Portuguese interface is complete even when brand names match English', async () => {
+  const { getTranslationCoverage } = await import('../../src/i18n/translations.ts');
+  for (const code of ['pt-BR', 'pt']) {
+    const coverage = getTranslationCoverage(code);
+    assert.equal(coverage.status, 'complete');
+    assert.equal(coverage.fallbackCode, null);
+    assert.equal(coverage.translatedKeyCount, Object.keys(translations.es).length);
+    assert.equal(coverage.percentage, 100);
+    assert.equal(getTranslation(code).cv_fullName, 'Nome completo');
+    assert.equal(getTranslation(code).office_word, 'Microsoft Word');
+  }
+});
+
+
+test('Catalan is a fully authored UI dictionary with preserved interpolation keys', async () => {
+  const { getTranslationCoverage } = await import('../../src/i18n/translations.ts');
+  assert.equal(getTranslationCoverage('ca').status, 'complete');
+  assert.equal(getTranslationCoverage('ca').percentage, 100);
+  assert.equal(getTranslationCoverage('ca').fallbackCode, null);
+  assert.equal(getTranslation('ca').search, 'Cerca');
+  const tokens = (s) => (s.match(/\{[a-zA-Z]+\}/g) || []).sort();
+  for (const k of Object.keys(translations.es)) assert.deepEqual(tokens(translations.ca[k]), tokens(translations.es[k]), k);
+});
