@@ -1,6 +1,6 @@
 
 'use client';
-import { forwardRef, type HTMLAttributes, type KeyboardEvent } from 'react';
+import React, { forwardRef, type HTMLAttributes, type KeyboardEvent } from 'react';
 import { cn } from '@/lib/utils';
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {

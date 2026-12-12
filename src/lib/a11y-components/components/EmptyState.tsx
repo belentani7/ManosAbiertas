@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { Button } from './Button';
 
 interface EmptyStateProps {
-  icon?: React.ReactNode;
+  icon?: ReactNode;
   title: string;
   description?: string;
   action?: { label: string; onClick: () => void; variant?: 'primary' | 'secondary' };

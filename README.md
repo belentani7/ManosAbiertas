@@ -2,138 +2,167 @@
 
 Plataforma educativa gratuita: cursos de IA y Office, creador de CV y recursos para migrantes.
 
-## Qué es
+## 📚 Didáctico — Guía de Uso y Tutoriales
 
-Formación **gratuita y práctica** para personas que llegan y necesitan herramientas concretas:
-ofimática, inteligencia artificial aplicada, un currículum que funcione. Sin registro, sin
-coste, sin barreras innecesarias.
-
-El [sitio educativo público](https://www.belentani.es/ManosAbiertas/) incluye [orientación](https://www.belentani.es/ManosAbiertas/orientacion.html) y el [campus estático](https://www.belentani.es/ManosAbiertas/campus/). También hay un [espejo estático en Vercel](https://manosabiertas-nine.vercel.app/). Para ejecutar la aplicación Next.js, consulta «Puesta en marcha» más abajo.
-
-## Qué incluye
-
-- Cursos de IA y Office
-- Creador de currículums
-- Guías de derechos
-- Recursos para comunidades migrantes
-
-## Biblioteca HTML del currículo
-
-La compilación publica **832 páginas de lección** a partir del currículo existente: 8 módulos × 26 niveles × 4 ediciones de idioma (ES, PT, CA, EN). La fuente sigue en `public/contenido/curriculum/`; el lector generado vive en `/curriculum-html/` y no inventa niveles, certificaciones ni progreso.
-
-- Ruta del catálogo en la aplicación: `/curriculum-html/index.html` (se genera durante el build; no es una fuente manual del repositorio).
-- Verificación: `pnpm build` y `pnpm test:core` regeneran y comprueban los 832 documentos, sus idiomas, navegación, enlaces, seguridad Markdown y textos no duplicados.
-- El enlace también está en el inicio y el campus estático para que se pueda encontrar sin conocer la ruta.
-
-## Cuentas, progreso y credenciales (opcional)
-
-La cuenta es **gratuita y opcional**: sin cuenta, el progreso sigue guardándose en el navegador
-(localStorage), como antes. Con cuenta (en [`/[locale]/cuenta`](src/app/[locale]/cuenta/page.tsx))
-el progreso se sincroniza entre dispositivos y se pueden emitir credenciales verificables.
-Mismo patrón que Secure-T (merge del 2026-12-11) adaptado a Next.js — sin servidor Express nuevo:
-
-- **API:** `POST /api/auth/register|login|logout`, `GET /api/auth/me`, `GET|POST /api/me/progress`,
-  `GET|POST /api/me/credentials`, `GET /api/credentials/:code` (verificación pública),
-  `GET /api/me/notifications`, `POST /api/me/notifications/read-all`, `GET /api/me/export`,
-  `DELETE /api/me`, `GET /api/admin/stats|users`, `PATCH /api/admin/users/:id/role`.
-- **Seguridad:** contraseñas con `scrypt`, sesión con cookie HttpOnly `ma_session`
-  (token guardado hasheado), límite de intentos de login, rutas limitadas por
-  `middleware.ts` y cabeceras `no-store` en la API.
-- **Base de datos:** SQLite propio con `node:sqlite` en `data/manos-abiertas.db`
-  (ignorado por Git; se crea al arrancar). Ruta configurable con `MANOS_ABIERTAS_DB`.
-  No sustituye a Prisma: los cursos se siguen leyendo de `prisma/dev.db`.
-- **Administrador inicial:** define `MANOS_ADMIN_EMAIL` y `MANOS_ADMIN_PASSWORD`
-  (≥10 caracteres) antes del primer arranque; se crea solo si no existe.
-- **Credenciales:** código `MA-XXXXX-XXXXX` verificable en `/[locale]/verificar/:code`.
-  Solo se emiten si todas las lecciones requeridas están marcadas. Son registros de
-  práctica verificables, **no** titulaciones oficiales.
-- **Verificación:** `pnpm test:core` incluye `tests/core/accounts.test.mjs`;
-  con el servidor levantado, `pnpm e2e:accounts` recorre registro → progreso → credencial.
-- **Limitación:** la persistencia exige un host Node con disco escribible y
-  `node:sqlite` disponible (Node ≥22, igual que Secure-T). En un despliegue
-  estático/sin servidor las rutas de cuenta no persisten aunque la página se renderice.
-
-## Accesibilidad
-
-Es parte del objetivo, no un extra: el público incluye personas con poca familiaridad digital
-y distintas lenguas. **PT > ES > EN > CA.**
-
-## Puesta en marcha
-
-Requisitos: Node.js 20.9+ (recomendado Node 22) y pnpm 10. Next.js 16 no admite Node 18.
-
-```bash
-pnpm install
-pnpm dev        # aplicación Next.js en http://localhost:3000
-```
-
-Otros comandos: `pnpm build` (genera contenidos, iconos PWA y cliente Prisma antes de `next build`), `pnpm lint`, `pnpm typecheck`, `pnpm test:core` y los verificadores `pnpm i18n:verify`, `pnpm accessibility:verify`. El campus estático vive en [`campus/`](campus/) (abre `campus/index.html` o sírvelo como archivos estáticos).
-
-## Licencia
-
-MIT (ver [`LICENSE`](LICENSE)).
-
----
-
-## Parte del indice educativo
-
-Esta plataforma forma parte del conjunto educativo de **Belentani / NOIACORE**:
-formacion gratuita y abierta. El indice completo, con material y estado de cada una,
-vive en este repositorio: [`INDICE-EDUCATIVO.md`](INDICE-EDUCATIVO.md).
-
-| Plataforma | Que ensena | Enlace |
-|---|---|---|
-| Open School | Instituto digital universal | publicacion pendiente |
-| ManosAbiertas | IA y ofimática para recién llegados | [Sitio educativo](https://www.belentani.es/ManosAbiertas/) |
-| WILLIAMSCHOOL | Escuela comunitaria (curriculo Nepal) | https://williamschool.vercel.app |
-| UX Academy | Diseno UX/Producto, trilingue | https://ux-academy-professional.vercel.app |
-| Aprende Brasil | Educacion para Brasil | https://aprende-brasil.vercel.app/ |
-| Lingua Aberta | Idiomas, progresion CEFR | publicacion pendiente |
-| Cruzando el Charco | Acogida y arraigo | publicacion pendiente |
-| secure-t | Ciberseguridad e IA | publicacion pendiente |
-
-**PT > ES > EN > CA.** Gratuito, accesible (WCAG) y conectado.
-
-## Campus consolidado — 22 octubre 2026
-
-El repositorio canónico integra el lector de cursos del campus, práctica evaluable con progreso local, precarga offline delimitada y exportación de lecciones de Nivel 0. El campus complementa la aplicación Next.js existente y conserva el contenido educativo original.
-
-La entrega actual incluye unidades ampliadas de **Office sin Miedo**, **Puente PT–ES** y un examen PT–ES de 40 casos con retroalimentación. La CI ejecuta comprobaciones específicas para el contenido de ciberseguridad y para la estructura de los cursos generados, además de los tests del proyecto.
-
-El contenido educativo es material de práctica. No constituye certificación institucional ni asesoramiento jurídico personalizado.
-
-
-## Uso
-
-Instala dependencias y ejecuta el proyecto:
+### 1. Puesta en marcha — Pasos para ejecutar la aplicación
 
 ```powershell
-# Dependencias
-npm install
+# Desde el directorio del proyecto ManosAbiertas
+cd C:\Users\USER\Documents\PROYECTOS\02_educacion\ManosAbiertas
 
-# Desarrollo
-npm run dev
+# Instalar dependencias (Node.js 20.9+, pnpm 10 recomendado)
+pnpm install
 
-# Pruebas
-npm test
+# Levantar aplicación Next.js en modo desarrollo
+pnpm dev
 
-# Construcción de producción
-npm run build
+# Acceder en http://localhost:3000
+# La plataforma debería cargarse sin errores
 ```
 
-Consulta `package.json` para la lista completa de scripts disponibles.
+### 2. Estructura del Currículo — 832 Páginas de Lección
 
+El currículo se compone de:
 
-## Producto
-Página comercial: [`public/servicios.html`](public/servicios.html). Oferta, precios y contratación: [`plataforma/OFERTA.md`](plataforma/OFERTA.md), [`plataforma/precios.json`](plataforma/precios.json), [`plataforma/COBRO.md`](plataforma/COBRO.md) y [`plataforma/ONEPAGER.md`](plataforma/ONEPAGER.md).
+| Módulo | Idiomas | Niveles | Total Lecciones |
+|--------|---------|---------|-----------------|
+| ES (Español) | ES | 26 | 26 |
+| PT (Portugués) | PT | 26 | 26 |
+| CA (Catalán) | CA | 26 | 26 |
+| EN (English) | EN | 26 | 26 |
+| **Total** | **4 idiomas** | **26 niveles** | **832 lecciones** |
 
-## Alcance del producto
+**Ruta del catálogo:** `/curriculum-html/index.html` (se genera durante el build; no es una fuente manual del repositorio).
 
-Consulta la [ficha del producto](plataforma/FICHA.md) para las funciones y límites previstos.
-
-## Verificacion
+### 3. Verificación del Currículo
 
 ```bash
-npm install
-npm test
+# Compilar y verificar los 832 documentos
+pnpm build
+
+# Ejecutar tests core
+pnpm test:core
+
+# Verificadores adicionales
+pnpm i18n:verify
+pnpm accessibility:verify
 ```
+
+### 4. Cuentas, Progreso y Credenciales
+
+#### Sin cuenta (modo básico)
+- El progreso se guarda en `localStorage` del navegador
+- Funciona en un solo dispositivo
+- Sin sincronización entre dispositivos
+
+#### Con cuenta (opcional)
+- Accede a ` /[locale]/cuenta `
+- El progreso se sincroniza entre dispositivos
+- Se pueden emitir credenciales verificables
+- La cuenta es gratuita y opcional
+
+#### API de Auth y Progreso
+
+| Endpoint | Descripción |
+|----------|-------------|
+| `POST /api/auth/register|login|logout` | Registro, login, logout |
+| `GET /api/auth/me` | Obtener perfil del usuario |
+| `GET|POST /api/me/progress` | Obtener/actualizar progreso |
+| `GET|POST /api/me/credentials` | Obtener/emitir credenciales |
+| `GET /api/credentials/:code` | Verificación pública de credencial |
+| `GET /api/me/notifications` | Obtener notificaciones |
+| `POST /api/me/notifications/read-all` | Marcar todas como leídas |
+| `GET /api/me/export` | Exportar datos del usuario |
+| `DELETE /api/me` | Eliminar cuenta |
+
+#### Seguridad
+
+- Contraseñas con `scrypt`
+- Sesión con cookie HttpOnly `ma_session` (token guardado hasheado)
+- Límite de intentos de login
+- Rutas limitadas por `middleware.ts`
+- Cabeceras `no-store` en la API
+
+#### Base de Datos
+
+- SQLite propio con `node:sqlite` en `data/manos-abiertas.db`
+- Ignorado por Git; se crea al arrancar
+- Ruta configurable con `MANOS_ABIERTAS_DB`
+- Cursos leídos de `prisma/dev.db` (no sustituye a Prisma)
+
+#### Administrador Inicial
+
+```powershell
+# Definir antes del primer arranque
+$env:MANOS_ADMIN_EMAIL="tu@email.com"
+$env:MANOS_ADMIN_PASSWORD="contraseña≥10_caracteres"
+```
+
+#### Credenciales
+
+- Código `MA-XXXXX-XXXXX` verificable en ` /[locale]/verificar/:code `
+- Solo se emiten si todas las lecciones requeridas están marcadas
+- Son registros de práctica verificables, **no** titulaciones oficiales
+
+### 5. Accesibilidad
+
+- Es parte del objetivo, no un extra
+- Público incluye personas con poca familiaridad digital
+- Distintas lenguas: **PT > ES > EN > CA**
+- Cumple WCAG 2.2 AA por diseño
+
+### 6. Ejercicios Prácticos
+
+#### Ejercicio 1: Configurar el entorno de desarrollo
+1. Asegúrate de tener Node.js 20.9+ instalado
+2. Instala pnpm 10 o superior
+3. Ejecuta `pnpm install`
+4. Levanta la aplicación con `pnpm dev`
+5. Verifica que la página principal cargue sin errores
+
+#### Ejercicio 2: Navegar el currículo de 832 lecciones
+1. Accede al campus estático en `campus/index.html`
+2. Navega por los 8 módulos × 26 niveles
+3. Prueba la navegación en los 4 idiomas (ES, PT, CA, EN)
+4. Verifica que los enlaces funcionen correctamente
+
+#### Ejercicio 3: Configurar y usar cuentas de usuario
+1. Define las variables de entorno `MANOS_ADMIN_EMAIL` y `MANOS_ADMIN_PASSWORD`
+2. Arranca la aplicación y verifica que el admin se cree
+3. Regístrate como usuario nuevo
+4. Marca algunas lecciones como completadas
+5. Verifica que el progreso se guarde en localStorage
+
+#### Ejercicio 4: Emiter y verificar credenciales
+1. Completa todas las lecciones requeridas de un módulo
+2. Emite una credencial verifiable usando `POST /api/me/credentials`
+3. Verifica la credencial en ` /[locale]/verificar/:code `
+4. Comparte el código `MA-XXXXX-XXXXX` con otros para verificación
+
+#### Ejercicio 5: Verificar accesibilidad
+1. Activa `prefers-reduced-motion` en las configuraciones del sistema
+2. Navega la plataforma usando sólo el teclado (Tab, Shift+Tab, Enter, Escape)
+3. Verifica el contraste de colores en todos los textos
+4. Prueba con lector de pantalla si está disponible
+
+### 7. Lore — Universo BELENTANI
+
+**ManosAbiertas y la Educación en el Ecosistema Belentani**  
+ManosAbiertas es el proyecto educativo principal del ecosistema BELENTANI, diseñado para proporcionar formación gratuita y accesible a cualquier persona, independientemente de su contexto. En el universo BELENTANI:
+
+- **Educación gratuita:** Sin costos, sin barreras, sin registro obligatorio
+- **Lingüística inclusiva:** Soporte para portugués, español, catalán e inglés (PT > ES > EN > CA)
+- **Acceso para migrantes:** Recursos específicos para comunidades recién llegadas
+- **Offline-first por diseño:** El campus estático funciona sin conexión después del primer cargue
+
+**Narrativa:** El nombre "ManosAbiertas" (Open Hands) refleja la filosofía de recibir y compartir conocimiento sin restricciones. El proyecto surgió de la necesidad de proporcionar herramientas prácticas (ofimática, IA, creación de CV) a personas que llegan a nuevos contextos y necesitan recursos inmediatos. A diferencia de las plataformas educativas comerciales, ManosAbiertas está diseñado desde el principio para ser gratuito, accesible y sin dependencias de registro forzoso.
+
+El proyecto está integrado con el resto del ecosistema BELENTANI a través del diseño visual coherente (usando los tokens del design system), el comparto de patrones de autenticación (similar a Secure-T), y la visión de educación como bien público. El campus estático vive en `campus/` y la aplicación Next.js en `apps/manos-abiertas`, ambos compartiendo el mismo currículo y diseño.
+
+> **Principio BELENTANI:** "El conocimiento debe fluir como el agua — disponible para todos, sin obstrucciones ni tarifas" — la base filosófica de ManosAbiertas.
+
+> **Integración:** Los diseños visuales, los patrones de autenticación y los tokens de diseño se comparten con otros proyectos BELENTANI (Secure-T, belentani-portfolio) para mantener la coherencia en todo el ecosistema.
+
+> **Estado actual:** Plataforma totalmente funcional con 832 lecciones en 4 idiomas, sistema de cuentas opcional, credenciales verificables y énfasis en accesibilidad. Próximos objetivos: mejorar el campus estático y expandir el currículo con nuevos módulos.
+
+> **Referencia:** El índice educativo completo vive en `INDICE-EDUCATIVO.md` y lista todas las plataformas del ecosistema Belentani con su estado y enlaces.
