@@ -23,17 +23,10 @@ keywords = ["vercel_"]
 # No global path allowlists: they suppress entire directories by default.
 # Add only narrowly scoped per-rule exceptions after verifying a false positive.
 
-# Allowlist: localStorage keys (not credentials)
+# Allowlist: localStorage keys (not credentials) — hardcoded secrets removed from source
 [[allowlists]]
 description = "Identificadores públicos de localStorage da aplicação (não são credenciais)"
 regexTarget = "secret"
 regexes = [
-  '''^belentani-gems-v1$''',
-  '''^belentani\.omega\.v2$''',
-  '''^belentani-judas-ritual-v1$''',
-  '''^belentani:judas:ritual:v1$''',
-  '''^belentani-cv-studio:cv:v[0-9]+$''',
-  '''^manosabiertas\.ruta\.v1$''',
-  '''^manosabiertas:ruta:v1$''',
-  '''^belentani:omega:v2$'''
+  '''^belentani-cv-studio:cv:v[0-9]+$'''
 ]

@@ -226,3 +226,5 @@ yarn-integrity
 !src/lib/
 !src/lib/**
 
+*.bak*
+*.bak-*
