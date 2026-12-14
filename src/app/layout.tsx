@@ -1,3 +1,4 @@
+import GenesisRuntime from './genesis/GenesisRuntime';
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
@@ -156,6 +157,7 @@ export default function RootLayout({
           <Toaster />
           <SonnerToaster position="top-center" richColors />
         </ThemeProvider>
+        <GenesisRuntime />
       </body>
     </html>
   );

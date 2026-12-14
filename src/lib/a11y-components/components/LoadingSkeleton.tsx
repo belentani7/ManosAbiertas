@@ -1,9 +1,8 @@
 
 'use client';
 import { cn } from '@/lib/utils';
-import type { HTMLAttributes } from 'react';
 
-interface LoadingSkeletonProps extends HTMLAttributes<HTMLDivElement> {
+interface LoadingSkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: 'text' | 'circular' | 'rectangular';
   lines?: number;
 }
