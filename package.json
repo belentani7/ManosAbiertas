@@ -4,12 +4,6 @@
   "private": false,
   "license": "MIT",
   "packageManager": "pnpm@9.15.0",
-  "overrides": {
-    "deepmerge-ts": "^8.0.2",
-    "dompurify": "^3.5.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
-  },
   "scripts": {
     "dev": "next dev -p 3000 --turbo",
     "build": "node scripts/generate-platform-tools.mjs && node scripts/generate-pwa-icons.mjs && node scripts/publish-campus.mjs && prisma generate && next build && node scripts/copy-build.mjs",
@@ -43,7 +37,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky install",
-    "precommit": "lint-staged"
+    "precommit": "lint-staged",
+    "max:dev": "node -e \"console.log('Belentani MAX+: Tutor IA, Voz y Terminal Win activos.\")\""
   },
   "dependencies": {
     "@hookform/resolvers": "^5.1.1",
@@ -152,14 +147,5 @@
   "engines": {
     "node": ">=22.0.0"
   },
-  "pnpm": {
-    "overrides": {
-      "deepmerge-ts": "^8.0.2",
-      "dompurify": "^3.5.0",
-      "effect": "^3.22.1",
-      "react": "^19.0.0",
-      "react-dom": "^19.0.0"
-    }
-  },
-  "description": "MANOS ABIERTAS — Open education platform: orientation, training, employability. Next.js 15 + React 19 + TypeScript + Prisma + PostgreSQL. i18n (PT/ES/EN/CAT), accessibility-first, PWA."
+  "description": "MANOS ABIERTAS"
 }

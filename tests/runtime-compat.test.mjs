@@ -8,7 +8,7 @@ const readme = readFileSync(new URL("README.md", root), "utf8");
 
 test("ManosAbiertas documents the supported Next 16 Node runtime", () => {
   assert.match(pkg.dependencies.next, /16\./);
-  assert.equal(pkg.engines.node, ">=20.9.0");
+  assert.equal(pkg.engines.node, ">=22.0.0");
   assert.equal(lock.packages[""].engines.node, pkg.engines.node);
-  assert.match(readme, /Node\.js 20\.9\+/);
+  assert.match(readme, /Node\.js 22\+/);
 });

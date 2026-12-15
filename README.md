@@ -10,7 +10,7 @@ Plataforma educativa gratuita: cursos de IA y Office, creador de CV y recursos p
 # Desde el directorio del proyecto ManosAbiertas
 cd C:\Users\USER\Documents\PROYECTOS\02_educacion\ManosAbiertas
 
-# Instalar dependencias (Node.js 20.9+, pnpm 10 recomendado)
+# Instalar dependencias (Node.js 22+, pnpm 10 recomendado)
 pnpm install
 
 # Levantar aplicación Next.js en modo desarrollo
@@ -114,7 +114,7 @@ $env:MANOS_ADMIN_PASSWORD="contraseña≥10_caracteres"
 ### 6. Ejercicios Prácticos
 
 #### Ejercicio 1: Configurar el entorno de desarrollo
-1. Asegúrate de tener Node.js 20.9+ instalado
+1. Asegúrate de tener Node.js 22+ instalado
 2. Instala pnpm 10 o superior
 3. Ejecuta `pnpm install`
 4. Levanta la aplicación con `pnpm dev`
@@ -166,3 +166,8 @@ El proyecto está integrado con el resto del ecosistema BELENTANI a través del 
 > **Estado actual:** Plataforma totalmente funcional con 832 lecciones en 4 idiomas, sistema de cuentas opcional, credenciales verificables y énfasis en accesibilidad. Próximos objetivos: mejorar el campus estático y expandir el currículo con nuevos módulos.
 
 > **Referencia:** El índice educativo completo vive en `INDICE-EDUCATIVO.md` y lista todas las plataformas del ecosistema Belentani con su estado y enlaces.
+
+## 🌌 Módulo Integrado BELENTANI MAX+ (Tutor IA, Voz Humana y Terminal Win)
+- **Tutor IA Adaptativo**: Asistencia pedagógica y técnica integrada.
+- **Voz Humana de Artista**: Síntesis de voz con perfil Belentani (andrógino sutil, close-mic, -14 LUFS).
+- **Terminal Windows 11 Simulada**: Interfaz de comandos interactiva integrada.

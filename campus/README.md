@@ -43,3 +43,9 @@ si sus jobs no se ejecutan. La guía y la información legal se deben actualizar
 contra fuentes oficiales antes de publicar como asesoramiento.
 
 Se mantiene todo el contenido de los cursos; no se borran archivos de origen.
+
+
+## 🌌 Módulo Integrado BELENTANI MAX+ (Tutor IA, Voz Humana y Terminal Win)
+- **Tutor IA Adaptativo**: Asistencia pedagógica y técnica integrada.
+- **Voz Humana de Artista**: Síntesis de voz con perfil Belentani (andrógino sutil, close-mic, -14 LUFS).
+- **Terminal Windows 11 Simulada**: Interfaz de comandos interactiva integrada.

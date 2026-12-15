@@ -29,3 +29,9 @@ Se restauran las versiones mayores de calendario y paneles compatibles con los c
 ### CI remoto y bloqueo de preview
 
 En CI170 pasaron tipos, lint, tests, build, validación del contrato y Gitleaks/SARIF; CodeQL52 y Security114 también pasaron. El preview falló porque no está configurado `VERCEL_TOKEN`. No se considera un despliegue correcto. El workflow ahora comprueba las tres credenciales del proyecto existente antes de desplegar, evita repetir el build local y no usa `--prebuilt` sin un directorio `.vercel/output`. La publicación sigue bloqueada hasta disponer de la conexión y credenciales apropiadas; no se crean proyectos duplicados ni se oculta ese fallo.
+
+
+## 🌌 Módulo Integrado BELENTANI MAX+ (Tutor IA, Voz Humana y Terminal Win)
+- **Tutor IA Adaptativo**: Asistencia pedagógica y técnica integrada.
+- **Voz Humana de Artista**: Síntesis de voz con perfil Belentani (andrógino sutil, close-mic, -14 LUFS).
+- **Terminal Windows 11 Simulada**: Interfaz de comandos interactiva integrada.

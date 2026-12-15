@@ -12,7 +12,7 @@
 | Termo | Explicação em palavras simples |
 |---|---|
 | Pergunta de investigação | A pergunta concreta que o projeto vai responder. |
-| Âmbito | Os limites do projeto: o que se inclui e o que se deixa de fora. |
+| mbito | Os limites do projeto: o que se inclui e o que se deixa de fora. |
 | Entregável | O resultado final que se vai apresentar: relatório, painel ou apresentação. |
 | Cronograma | O plano de tempos de cada etapa do projeto. |
 | Projeto final | A tarefa que junta tudo o que se aprendeu no módulo. |
@@ -38,13 +38,13 @@ No nível seguinte trabalharemos o segundo grande desafio: apresentar as conclus
 
 ## 💡 Exemplos práticos
 ### Exemplo 1: A despesa de casa
-Pergunta: "em que vai a maior parte do orçamento mensal da minha casa?" Âmbito: um mês de compras. Entregável: um relatório de uma página com três gráficos.
+Pergunta: "em que vai a maior parte do orçamento mensal da minha casa?" mbito: um mês de compras. Entregável: um relatório de uma página com três gráficos.
 
 ### Exemplo 2: O autocarro do bairro
-Pergunta: "quantos minutos de atraso acumula a linha 12 na hora de ponta?" Âmbito: uma semana de trabalho. Entregável: um painel no Looker Studio.
+Pergunta: "quantos minutos de atraso acumula a linha 12 na hora de ponta?" mbito: uma semana de trabalho. Entregável: um painel no Looker Studio.
 
 ### Exemplo 3: As temperaturas da terra
-Pergunta: "como mudou a temperatura média de julho na minha terra em 20 anos?" Âmbito: os dados abertos do nível 14. Entregável: uma linha de tendência com a sua interpretação.
+Pergunta: "como mudou a temperatura média de julho na minha terra em 20 anos?" mbito: os dados abertos do nível 14. Entregável: uma linha de tendência com a sua interpretação.
 
 ## 🛠️ Atividade guiada
 Passo 1. Abra uma folha nova do Google Sheets e chame-lhe "O meu projeto final".

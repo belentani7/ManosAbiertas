@@ -1,233 +1,137 @@
-# Generated OS metadata, Python bytecode, and HTML reports
-._*
-__MACOSX/
-Desktop.ini
-desktop.ini
+# .gitignore — Estándar BELENTANI/NOIACORE
+# Copiar a la raíz de cada repositorio
 
-# Dependencies
-node_modules/
-.pnpm-store/
-
-# Build outputs
-dist/
-build/
-.next/
-next-env.d.ts
-public/tool-guides/
-public/curriculum-html/
-/local-*
-*.local
-
-# Environment files
-.env
-.env.local
-.env.*.local
-
-# Logs
-logs
-*.log
-npm-debug.log*
-
-# Editor
-.vscode/*
-!.vscode/extensions.json
-.idea/
-*.swp
-*.swo
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Accounts database (node:sqlite; regenerable, nunca commitear)
-data/manos-abiertas.db
-data/manos-abiertas.db-wal
-data/manos-abiertas.db-shm
-
-# Test
-coverage/
-playwright-report/
-test-results/
-
-# Cache
-.cache/
-*.tsbuildinfo
-
-# Docker
-.docker/
-
-# Misc
-*.pem
-.vercel
-
-# Next.js build output
-.next/
-# curacion 2026-11-01
-legacy/
-_stems/
-__pycache__/
-*.pyc
-
-# Config local de agentes
-.claude/
-AUDITORIA_ESTADO.md
-
-# repo-forge
-.venv/
-
-# metadatos de desarrollo: locales, no versionados
-.cursor/
-.vscode/
-.aider*
-BIO.md
-REPO.md
-CODE_OF_CONDUCT.md
-CONTRIBUTING.md
-__pycache__/
-*.pyc
-node_modules/
-dist/
-.next/
-# --- higiene universal ---
-node_modules/
-dist/
-build/
-.next/
-out/
+# ── Python ──────────────────────────────────────────────────────────────
 __pycache__/
 *.py[cod]
+*.so
 .venv/
 venv/
 .env
+.env.local
 .env.*
-*.log
-.DS_Store
-Thumbs.db
-coverage/
-htmlcov/
+*.pem
+*.key
+id_rsa*
+secrets/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-.turbo/
-.cursor/
-.vscode/
-.aider*
-BIO.md
-REPO.md
-CODE_OF_CONDUCT.md
-CONTRIBUTING.md
-.env*
-target/
-*.class
-!.env.example
-.vercel/
-
-# === AÃ±adido por mejora automÃ¡tica NOIACORE ===
-# === OS ===
-.DS_Store
-._*
-__MACOSX/
-Thumbs.db
-Desktop.ini
-desktop.ini
-
-# === Python ===
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-parts/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
+.pyright_cache/
+.coverage
+coverage.xml
 htmlcov/
-
-# === Node ===
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-package-lock.json
-.pnpm-store
-.pnp
-.pnp.js
-
-# === Build outputs ===
 dist/
 build/
-*.tsbuildinfo
-next/
-out/
-.next/
-*.class
-target/
+*.egg-info/
+pip-wheel-metadata/
+uv.lock  # NO ignorar - commitear
 
-# === IDE ===
-.vscode/
+# ── Node.js ─────────────────────────────────────────────────────────────
+node_modules/
+dist/
+build/
+.next/
+.env
+.env.local
+.env.*
+pnpm-lock.yaml  # NO ignorar - commitear
+yarn.lock  # NO ignorar - commitear
+package-lock.json  # NO ignorar - commitear
+*.log
+npm-debug.log*
+.vercel
+.netlify
+.turbo
+
+# ── IDE / Editor ────────────────────────────────────────────────────────
 .idea/
+.vscode/
 *.swp
 *.swo
 *~
-
-# === OS generated ===
 .DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
 Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
-# === Secrets ===
-.env
-.env.*
-!.env.example
-!.env.sample
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+# ── OS ──────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ── Secrets (gitleaks los detecta, pero ignorar por seguridad) ──────────
 *.pem
 *.key
+id_rsa*
+*.env*
+secrets/
+*.crt
 *.p12
 *.pfx
-*.keystore
 *.jks
-id_rsa
-id_ed25519
-.secrets
-secrets.json
-*.enc
-.vault-pass
 
-# === Vercel ===
-.vercel
+# ── Data / Big Data ─────────────────────────────────────────────────────
+*.parquet
+*.arrow
+*.feather
+*.lance/
+*.duckdb
+*.db
+*.sqlite
+*.sqlite3
+*.wal
+*.shm
+data/
+*.tar.zst
+*.tar.gz
+*.tar.xz
+webdataset/
+bronze/
+silver/
+gold/
 
-# === Misc ===
+# ── Logs ────────────────────────────────────────────────────────────────
 *.log
-npm-debug.log*
-yarn-integrity
+logs/
+*.out
+*.err
 
-# El template Python de arriba ignora lib/; el código de la app vive en src/lib/.
-# Estas negaciones van al final para ganar a la línea `lib/` anterior.
-!src/lib/
-!src/lib/**
+# ── Cache ───────────────────────────────────────────────────────────────
+.cache/
+*.cache
+.eslintcache
+.stylelintcache
+.tsbuildinfo
 
-*.bak*
-*.bak-*
+# ── Testing ─────────────────────────────────────────────────────────────
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+visual-tests/
 
-# Local editor and recovery artifacts
+# ── Build Output ────────────────────────────────────────────────────────
+dist/
+build/
+*.min.js
+*.min.css
+*.map
+
+# ── Vendor / Offline-first ──────────────────────────────────────────────
+vendor/
+public/assets/
+public/vendor/
+
+# ── Misc ────────────────────────────────────────────────────────────────
+*.bak
+*.backup
 *.tmp
+*.temp
+*.orig
+*.rej
+/local-*
