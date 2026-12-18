@@ -33,7 +33,7 @@ nav.site{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:
 letter-spacing:.14em;text-transform:uppercase}
 nav.site a{color:var(--dim);text-decoration:none}
 nav.site a:hover,nav.site a[aria-current=page]{color:var(--ink)}
-main{padding:clamp(48px,9vh,104px) 0}
+main,.service-shell{padding:clamp(48px,9vh,104px) 0}
 .eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;
 color:var(--accent);margin:0 0 18px}
 h1{font-family:var(--serif);font-size:clamp(2.4rem,7vw,5.2rem);line-height:.95;
@@ -87,7 +87,7 @@ color:var(--accent2);padding:4px 10px;border-radius:999px;margin:10px 0}
 <div class="brand">public <span>· ecosistema Belentani · WebGL online</span></div>
 <nav class="site" aria-label="Navegación principal"><a href="index.html">Inicio</a><a href="docs.html">Documentación</a><a href="accesibilidad.html">Accesibilidad</a><a href="privacidad.html">Privacidad</a><a href="404.html">404</a></nav>
 </div></header>
-<main id="contenido"><div class="wrap">
+<div class="service-shell"><div class="wrap">
 <a class="skip" href="#contenido">Saltar al contenido</a>
   <header class="wrap top">
     <a class="brand" href="./index.html" aria-label="ManosAbiertas, inicio">
@@ -224,7 +224,7 @@ color:var(--accent2);padding:4px 10px;border-radius:999px;margin:10px 0}
   </main>
 
   <footer><div class="wrap"><span>© 2026 ManosAbiertas · Educación abierta</span><a href="./index.html">Volver al inicio</a></div></footer>
-</div></main>
+</div></div>
 <footer class="site"><div class="wrap">
 <p>public · WebGL listo para servir online · <a href="index.html">Inicio</a> · <a href="accesibilidad.html">Accesibilidad</a> · <a href="privacidad.html">Privacidad</a></p>
 </div></footer>
