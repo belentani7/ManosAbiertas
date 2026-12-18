@@ -91,3 +91,5 @@ npm-debug.log*
 yarn-integrity
 *.tsbuildinfo
 .eslintcache
+# Local-only personal data at repository root
+/local-*
