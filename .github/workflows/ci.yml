@@ -223,7 +223,11 @@ jobs:
           PREVIEW_ENABLED: ${{ vars.ENABLE_VERCEL_PREVIEW }}
         run: |
           set -euo pipefail
-          test "$LINT" = success && test "$TEST" = success && test "$BUILD" = success && test "$EDUCATION" = success && { test "$LIGHTHOUSE" = success || test "$LIGHTHOUSE" = skipped; } && { test "$PREVIEW" = success || test "$PREVIEW" = skipped; }
+          for result in "$LINT" "$TEST" "$BUILD" "$EDUCATION"; do
+            test "$result" = success
+          done
+          case "$LIGHTHOUSE" in success|skipped) ;; *) exit 1 ;; esac
+          case "$PREVIEW" in success|skipped) ;; *) exit 1 ;; esac
           if [[ "$GITHUB_REF" == refs/heads/main ]]; then test "$LIGHTHOUSE" = success; fi
           if [[ "$GITHUB_EVENT_NAME" == pull_request && "$PREVIEW_ENABLED" == true ]]; then test "$PREVIEW" = success; fi
 
