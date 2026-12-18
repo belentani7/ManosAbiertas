@@ -12,6 +12,10 @@ const checks = [
   { path: '/index.html', marker: 'MANOS' },
   { path: '/orientacion.html', marker: 'Orientación' },
   { path: '/programas.html', marker: 'Programas' },
+  { path: '/idiomas.html', markers: ["<title>Dos lenguas cercanas. Mil formas de conectar. · Manos</title>","<h1 id=\"area-title\">Dos lenguas cercanas. <span>Mil formas de conectar.</span></h1>"] },
+  { path: '/ofimatica.html', markers: ["<title>Ofimática para la vida real | Manos Abiertas · ManosAbiertas</title>","<h1 id=\"area-title\">Haz documentos que te representen. <span>Y herramientas que te sirvan.</span></h1>"] },
+  { path: '/inteligencia-artificial.html', markers: ["<title>Pregunta mejor. Comprueba siempre. · Manos Abiertas</title>","<h1 id=\"area-title\">Pregunta mejor. <span>Comprueba siempre.</span></h1>"] },
+  { path: '/curriculum-html/index.html', markers: ["<h1>Currículo abierto de Inteligencia Artificial</h1>","<h2 id=\"language-title\">Elige un idioma</h2>"] },
   { path: '/taller-documentos.html', marker: 'documentos' },
   { path: '/es', marker: '<html' },
   { path: '/pt', marker: '<html' },
@@ -67,7 +71,9 @@ for (const check of checks) {
     const response = await request(check.path);
     assert.equal(response.status, 200, check.path + ' returned HTTP ' + response.status);
     const text = await response.text();
-    assert.ok(text.includes(check.marker), check.path + ' missing expected page content ' + check.marker);
+    for (const marker of check.markers ?? [check.marker]) {
+      assert.ok(text.includes(marker), check.path + ' missing expected page content ' + marker);
+    }
   }
   console.log('PASS', check.path);
 }

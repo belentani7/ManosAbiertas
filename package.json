@@ -138,10 +138,10 @@
   "author": "Pedro Marcos Santos Belentani (BELENTANI)",
   "repository": {
     "type": "git",
-    "url": "https://github.com/belentani/ManosAbiertas"
+    "url": "https://github.com/belentani7/ManosAbiertas"
   },
   "bugs": {
-    "url": "https://github.com/belentani/ManosAbiertas/issues"
+    "url": "https://github.com/belentani7/ManosAbiertas/issues"
   },
   "homepage": "https://manos-abiertas-rho.vercel.app",
   "engines": {

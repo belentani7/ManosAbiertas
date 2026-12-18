@@ -22,15 +22,21 @@ pnpm dev
 
 ### 2. Estructura del Currículo — 832 Páginas de Lección
 
-El currículo se compone de:
+O currículo reúne oito módulos, 26 níveis e quatro idiomas (832 páginas de aula).
 
-| Módulo | Idiomas | Niveles | Total Lecciones |
-|--------|---------|---------|-----------------|
-| ES (Español) | ES | 26 | 26 |
-| PT (Portugués) | PT | 26 | 26 |
-| CA (Catalán) | CA | 26 | 26 |
-| EN (English) | EN | 26 | 26 |
-| **Total** | **4 idiomas** | **26 niveles** | **832 lecciones** |
+El currículo reúne ocho módulos, 26 niveles y cuatro idiomas.
+
+The curriculum contains eight modules, 26 levels and four languages.
+
+El currículum conté vuit mòduls, 26 nivells i quatre idiomes.
+
+| Idioma | Módulos | Niveles por módulo | Páginas de lección |
+|--------|---------|--------------------|--------------------|
+| ES (Español) | 8 | 26 | 208 |
+| PT (Portugués) | 8 | 26 | 208 |
+| CA (Catalán) | 8 | 26 | 208 |
+| EN (English) | 8 | 26 | 208 |
+| **Total** | **8** | **26** | **832** |
 
 **Ruta del catálogo:** `/curriculum-html/index.html` (se genera durante el build; no es una fuente manual del repositorio).
 
@@ -153,7 +159,10 @@ ManosAbiertas es el proyecto educativo principal del ecosistema BELENTANI, dise�
 - **Educación gratuita:** Sin costos, sin barreras, sin registro obligatorio
 - **Lingüística inclusiva:** Soporte para portugués, español, catalán e inglés (PT > ES > EN > CA)
 - **Acceso para migrantes:** Recursos específicos para comunidades recién llegadas
-- **Offline-first por diseño:** El campus estático funciona sin conexión después del primer cargue
+- **Offline-first:** O campus estático permite consultar sem conexão os recursos já armazenados em cache; o currículo completo não é pré-carregado.
+- **Acceso sin conexión:** El campus estático permite consultar los recursos incluidos en su caché; el currículo completo no se precarga.
+- **Offline access:** The static campus provides access to cached resources; the complete curriculum is not preloaded.
+- **Accés sense connexió:** El campus estàtic permet consultar els recursos desats a la memòria cau; el currículum complet no es precarrega.
 
 **Narrativa:** El nombre "ManosAbiertas" (Open Hands) refleja la filosofía de recibir y compartir conocimiento sin restricciones. El proyecto surgió de la necesidad de proporcionar herramientas prácticas (ofimática, IA, creación de CV) a personas que llegan a nuevos contextos y necesitan recursos inmediatos. A diferencia de las plataformas educativas comerciales, ManosAbiertas está diseñado desde el principio para ser gratuito, accesible y sin dependencias de registro forzoso.
 

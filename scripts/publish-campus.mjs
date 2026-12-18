@@ -18,6 +18,7 @@ export const INSTITUTIONAL_FILES = Object.freeze([
   'index.html', 'orientacion.html', 'programas.html',
   'taller-documentos.html', 'taller-criterio-ia.html', 'taller-puente-pt-es.html',
   'empleo.html', 'recursos.html', 'proyecto.html',
+  'idiomas.html', 'ofimatica.html', 'inteligencia-artificial.html',
   'assets/brand.css', 'assets/workshops.css', 'assets/workshops.js',
   'assets/site.js', 'assets/manos-symbol.svg', 'assets/plantilla-cv.txt',
   'assets/a11y.css', 'assets/favicon.svg', 'assets/belentani-edu-terminal.js', 'brand/og-image.svg',
