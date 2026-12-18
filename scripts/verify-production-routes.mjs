@@ -12,7 +12,7 @@ const checks = [
   { path: '/index.html', marker: 'MANOS' },
   { path: '/orientacion.html', marker: 'Orientación' },
   { path: '/programas.html', marker: 'Programas' },
-  { path: '/idiomas.html', marker: 'Idiomas' },
+  { path: '/idiomas.html', marker: 'Dos lenguas cercanas' },
   { path: '/ofimatica.html', marker: 'Ofimática' },
   { path: '/inteligencia-artificial.html', marker: 'Inteligencia artificial' },
   { path: '/curriculum-html/index.html', marker: '832' },
