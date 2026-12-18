@@ -529,7 +529,8 @@ export function publishCurriculumHtml(root = resolve(dirname(fileURLToPath(impor
   // English default index keeps the directory browsable without a language suffix.
   writeFileSync(join(outputRoot, 'index.html'), languageSelectorBody());
 
-  if (pageCount < 200) throw new Error(`Curriculum HTML output below platform minimum: ${pageCount}/200`);
+  const expectedPages = 832;
+  if (pageCount !== expectedPages) throw new Error(`Curriculum HTML output mismatch: ${pageCount}/${expectedPages}`);
   return { modules: modules.length, languages: CURRICULUM_PAGE_LANGUAGES.length, levels: CURRICULUM_LEVELS.length, pages: pageCount };
 }
 
