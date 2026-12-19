@@ -31,7 +31,7 @@
     .nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(12px,2vw,35px)}.nav a{font-size:clamp(.69rem,.72vw,.78rem);text-transform:uppercase;letter-spacing:.13em;font-weight:650;text-decoration:none;position:relative;white-space:nowrap;padding:15px 0;transition:color .25s}
     .nav a:after{content:"";height:1px;position:absolute;bottom:8px;left:0;right:100%;background:var(--sand);transition:right .35s var(--ease)}.nav a:hover{color:var(--sand)}.nav a:hover:after,.nav a:focus-visible:after{right:0}
     .nav .nav-campus{border:1px solid #e2e9dd6b;border-radius:2px;padding:14px 20px;margin-left:6px}.nav .nav-campus:after{display:none}.nav .nav-campus:hover{background:var(--ivory);color:var(--pine)}
-    main{position:relative;z-index:1;flex:1;display:flex;flex-direction:column}.hero{flex:1;min-height:570px;display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,.93fr);align-items:center;gap:clamp(12px,2vw,40px);padding-block:clamp(85px,10vh,145px) clamp(45px,7vh,80px)}
+    main{position:relative;z-index:1;flex:1;display:flex;flex-direction:column}.hero{position:relative;isolation:isolate;flex:1;min-height:570px;display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,.93fr);align-items:center;gap:clamp(12px,2vw,40px);padding-block:clamp(85px,10vh,145px) clamp(45px,7vh,80px)}
     .copy{position:relative;z-index:4;max-width:890px}.kicker{display:flex;align-items:center;gap:16px;font-size:.69rem;letter-spacing:.27em;font-weight:700;text-transform:uppercase;color:var(--sand);margin:0 0 clamp(20px,2.7vw,40px)}.kicker:before{content:"";display:block;width:47px;height:1px;background:var(--sand)}
     h1{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-weight:400;letter-spacing:-.068em;line-height:.94;font-size:clamp(4.6rem,9.2vw,10.5rem);margin:0;max-width:10ch;text-wrap:balance}h1 em{font-style:italic;font-weight:400;white-space:nowrap;background:linear-gradient(115deg,#eec089,#f8e6c0 48%,#dfae76);-webkit-background-clip:text;background-clip:text;color:transparent}
     .intro{margin:clamp(25px,3vw,46px) 0 0;max-width:47ch;color:#d1ddd1;line-height:1.8;font-size:clamp(1.01rem,1.33vw,1.23rem);font-weight:400}.actions{display:flex;gap:26px;align-items:center;flex-wrap:wrap;margin-top:clamp(28px,3.4vw,52px)}
@@ -154,9 +154,10 @@
   <p class="webgl-lab__lead">Una malla animada calculada en tu tarjeta gráfica. Sin imágenes, sin dependencias y sin enviar nada a ningún servidor.</p>
   <div class="webgl-lab__stage">
     <canvas class="webgl-lab__canvas" width="640" height="320" aria-label="Malla animada generada con WebGL" role="img"></canvas>
+    <p class="webgl-lab__fallback" data-webgl-status role="status" hidden></p>
     <noscript><p class="webgl-lab__fallback">Este laboratorio necesita JavaScript. El resto de la página funciona sin él.</p></noscript>
   </div>
-  <p class="webgl-lab__actions"><button type="button" class="webgl-lab__toggle" data-webgl-toggle aria-pressed="false">Pausar animación</button></p>
+  <p class="webgl-lab__actions"><button type="button" class="webgl-lab__toggle" data-webgl-toggle aria-pressed="false" disabled>Pausar animación</button></p>
 </section>
 <style>
   .webgl-lab { margin: 2.5rem 0; padding: 1.25rem; border: 1px solid rgba(128,128,128,.28); border-radius: 14px; }
@@ -168,7 +169,9 @@
   .webgl-lab__actions { margin: .8rem 0 0; }
   .webgl-lab__toggle { font: inherit; padding: .45rem .9rem; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
   .webgl-lab__toggle[aria-pressed="true"] { opacity: .65; }
-  @media (prefers-reduced-motion: reduce) { .webgl-lab__canvas { display: none; } .webgl-lab__stage::after { content: "Animación desactivada por tu preferencia de movimiento reducido."; display: block; padding: 1rem; color: #f2eefc; } }
+  .webgl-lab [hidden] { display: none !important; }
+  .webgl-lab__toggle:disabled { opacity: .5; cursor: default; }
+  @media (prefers-reduced-motion: reduce) { .webgl-lab__canvas { display: none; } }
 </style>
 <script>
 (() => {
@@ -179,9 +182,19 @@
 
   const canvas = raiz.querySelector("canvas");
   const boton = raiz.querySelector("[data-webgl-toggle]");
-  const reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
-  if (!gl || reducir) { canvas.hidden = true; if (boton) { boton.disabled = true; boton.textContent = "Animación no disponible"; } return; }
+  const estado = raiz.querySelector("[data-webgl-status]");
+  const movimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const aviso = (mensaje) => {
+    canvas.hidden = Boolean(mensaje);
+    estado.textContent = mensaje;
+    estado.hidden = !mensaje;
+    boton.disabled = Boolean(mensaje);
+  };
+  if (movimiento.matches) aviso("Animación desactivada por tu preferencia de movimiento reducido.");
+  let gl;
+  try { gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl"); }
+  catch { gl = null; }
+  if (!gl) { aviso("WebGL no está disponible. Puedes seguir utilizando el resto de la plataforma."); return; }
 
   const vs = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
   const fs = `
@@ -192,7 +205,7 @@
       vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
       float d = length(uv);
       float ondas = sin(d * 14.0 - u_t * 1.6) * 0.5 + 0.5;
-      float halo = (1.0 - smoothstep(0.05, 0.75, d));
+      float halo = 1.0 - smoothstep(0.05, 0.75, d);
       vec3 base = vec3(0.043, 0.039, 0.07);
       vec3 acento = vec3(0.66, 0.55, 0.98);
       vec3 color = base + acento * (ondas * 0.35 + halo * 0.45);
@@ -206,11 +219,13 @@
   };
   const v = compilar(gl.VERTEX_SHADER, vs);
   const f = compilar(gl.FRAGMENT_SHADER, fs);
-  if (!v || !f) { canvas.hidden = true; return; }
+  if (!v || !f) { aviso("No se pudo preparar la animación gráfica."); return; }
 
   const prog = gl.createProgram();
   gl.attachShader(prog, v); gl.attachShader(prog, f); gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.hidden = true; return; }
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { aviso("No se pudo iniciar el programa gráfico."); return; }
+  gl.deleteShader(v);
+  gl.deleteShader(f);
   gl.useProgram(prog);
 
   const buf = gl.createBuffer();
@@ -223,54 +238,71 @@
   const uRes = gl.getUniformLocation(prog, "u_res");
   const uT = gl.getUniformLocation(prog, "u_t");
 
-  const ajustar = () => {
-    const r = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.max(1, Math.round(r.width * dpr));
-    canvas.height = Math.max(1, Math.round(r.height * dpr));
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(uRes, canvas.width, canvas.height);
-  };
-  ajustar();
-  window.addEventListener("resize", ajustar, { passive: true });
-
-  let t = 0, pausado = false, raf = null, anterior = null;
-  let contextoPerdido = false;
-  const movimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const activo = () => !pausado && !document.hidden && !movimiento.matches && !contextoPerdido;
+  let t = 0, pausado = false, raf = 0, ultimo = null, perdido = false;
+  const disponible = () => !perdido && !movimiento.matches;
+  const activo = () => disponible() && !pausado && !document.hidden;
   const detener = () => {
-    if (raf !== null) cancelAnimationFrame(raf);
-    raf = null;
-    anterior = null;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    ultimo = null;
   };
-  const dibujar = (ahora) => {
-    raf = null;
-    if (!activo()) { anterior = null; return; }
-    if (anterior !== null) t += Math.min(Math.max(0, ahora - anterior), 100) / 1000;
-    anterior = ahora;
+  const dibujar = () => {
+    if (!disponible() || document.hidden) return;
     gl.uniform1f(uT, t);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    raf = requestAnimationFrame(dibujar);
+  };
+  const ajustar = () => {
+    if (!disponible()) return;
+    const r = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(r.width * dpr));
+    const h = Math.max(1, Math.round(r.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    gl.viewport(0, 0, w, h);
+    gl.uniform2f(uRes, w, h);
+    dibujar();
+  };
+  const pintar = (ahora) => {
+    raf = 0;
+    if (!activo()) { ultimo = null; return; }
+    if (ultimo !== null) t += Math.min((ahora - ultimo) / 1000, 0.1);
+    ultimo = ahora;
+    dibujar();
+    raf = requestAnimationFrame(pintar);
+  };
+  const iniciar = () => {
+    if (activo() && !raf) raf = requestAnimationFrame(pintar);
   };
   const sincronizar = () => {
-    if (!activo()) detener();
-    else if (raf === null) raf = requestAnimationFrame(dibujar);
-  };
-  if (boton) {
-    boton.addEventListener("click", () => {
-      pausado = !pausado;
-      boton.setAttribute("aria-pressed", String(pausado));
-      boton.textContent = pausado ? "Reanudar animación" : "Pausar animación";
-      sincronizar();
-    });
-  }
-  document.addEventListener("visibilitychange", sincronizar);
-  movimiento.addEventListener("change", sincronizar);
-  canvas.addEventListener("webglcontextlost", () => {
-    contextoPerdido = true;
     detener();
-    canvas.hidden = true;
-    if (boton) { boton.disabled = true; boton.textContent = "Animación no disponible"; }
+    if (perdido) return;
+    if (movimiento.matches) {
+      aviso("Animación desactivada por tu preferencia de movimiento reducido.");
+      return;
+    }
+    aviso("");
+    ajustar();
+    iniciar();
+  };
+  boton.addEventListener("click", () => {
+    pausado = !pausado;
+    boton.setAttribute("aria-pressed", String(pausado));
+    boton.textContent = pausado ? "Reanudar animación" : "Pausar animación";
+    if (pausado) detener(); else iniciar();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) detener();
+    else if (disponible()) { ajustar(); iniciar(); }
+  });
+  movimiento.addEventListener("change", sincronizar);
+  window.addEventListener("resize", ajustar, { passive: true });
+  canvas.addEventListener("webglcontextlost", () => {
+    perdido = true;
+    detener();
+    aviso("Se perdió el contexto gráfico. Recarga la página para volver a abrir el laboratorio.");
   });
   sincronizar();
 })();
