@@ -65,7 +65,7 @@
   const boton = raiz.querySelector("[data-webgl-toggle]");
   const reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
-  if (!gl || reducir) { canvas.hidden = true; return; }
+  if (!gl || reducir) { canvas.hidden = true; if (boton) { boton.disabled = true; boton.textContent = "Animación no disponible"; } return; }
 
   const vs = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
   const fs = `
@@ -76,7 +76,7 @@
       vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
       float d = length(uv);
       float ondas = sin(d * 14.0 - u_t * 1.6) * 0.5 + 0.5;
-      float halo = smoothstep(0.75, 0.05, d);
+      float halo = (1.0 - smoothstep(0.05, 0.75, d));
       vec3 base = vec3(0.043, 0.039, 0.07);
       vec3 acento = vec3(0.66, 0.55, 0.98);
       vec3 color = base + acento * (ondas * 0.35 + halo * 0.45);
@@ -118,27 +118,45 @@
   ajustar();
   window.addEventListener("resize", ajustar, { passive: true });
 
-  let t = 0, pausado = false, raf = 0;
-  const pintar = () => {
-    if (!pausado) t += 0.016;
+  let t = 0, pausado = false, raf = null, anterior = null;
+  let contextoPerdido = false;
+  const movimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const activo = () => !pausado && !document.hidden && !movimiento.matches && !contextoPerdido;
+  const detener = () => {
+    if (raf !== null) cancelAnimationFrame(raf);
+    raf = null;
+    anterior = null;
+  };
+  const dibujar = (ahora) => {
+    raf = null;
+    if (!activo()) { anterior = null; return; }
+    if (anterior !== null) t += Math.min(Math.max(0, ahora - anterior), 100) / 1000;
+    anterior = ahora;
     gl.uniform1f(uT, t);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    raf = requestAnimationFrame(pintar);
+    raf = requestAnimationFrame(dibujar);
   };
-  pintar();
-
+  const sincronizar = () => {
+    if (!activo()) detener();
+    else if (raf === null) raf = requestAnimationFrame(dibujar);
+  };
   if (boton) {
     boton.addEventListener("click", () => {
       pausado = !pausado;
       boton.setAttribute("aria-pressed", String(pausado));
       boton.textContent = pausado ? "Reanudar animación" : "Pausar animación";
-      if (pausado) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) { pintar(); }
+      sincronizar();
     });
   }
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
-    else if (!pausado && !raf) { pintar(); }
+  document.addEventListener("visibilitychange", sincronizar);
+  movimiento.addEventListener("change", sincronizar);
+  canvas.addEventListener("webglcontextlost", () => {
+    contextoPerdido = true;
+    detener();
+    canvas.hidden = true;
+    if (boton) { boton.disabled = true; boton.textContent = "Animación no disponible"; }
   });
+  sincronizar();
 })();
 </script>
 </main>
