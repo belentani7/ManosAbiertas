@@ -69,6 +69,12 @@ export function buildProviderBody(
     top_p: request.topP ?? 0.95,
     stream,
   };
+  // The NVIDIA Lightning endpoint was verified with max_tokens, not max_completion_tokens.
+  if (model.name === "nvidia/nemotron-3.5-lightning-30b-a3b") {
+    body.max_tokens = body.max_completion_tokens;
+    delete body.max_completion_tokens;
+    body.chat_template_kwargs = { enable_thinking: false };
+  }
   if (model.supportsTools && request.tools?.length) {
     body.tools = request.tools;
     if (request.toolChoice) body.tool_choice = request.toolChoice;
