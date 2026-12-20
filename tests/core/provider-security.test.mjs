@@ -133,3 +133,16 @@ test('provider non-2xx JSON errors cannot masquerade as successful completions',
   const requestPath = source.slice(start, finish);
   assert.match(requestPath, /if \(!response\.ok\) throw new Error\(`Provider HTTP \$\{response\.status\}`\)/);
 });
+
+
+test('verified NVIDIA Lightning uses the supported token field in both request modes', () => {
+  for (const stream of [false, true]) {
+    const body = buildProviderBody({
+      messages: [{ role: 'user', content: '3 + 4' }],
+    }, { name: 'nvidia/nemotron-3.5-lightning-30b-a3b', maxTokens: 512, supportsTools: false }, 700, stream);
+    assert.equal(body.max_tokens, 512);
+    assert.equal(Object.hasOwn(body, 'max_completion_tokens'), false);
+    assert.deepEqual(body.chat_template_kwargs, { enable_thinking: false });
+    assert.equal(body.stream, stream);
+  }
+});
