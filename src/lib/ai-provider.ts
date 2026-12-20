@@ -94,6 +94,20 @@ export interface AIProvider {
 const DEFAULT_CONFIG: AIProviderConfig = {
   models: [
     {
+      id: "nvidia-nemotron-lightning",
+      name: "Nemotron 3.5 Lightning (NVIDIA)",
+      provider: "nvidia",
+      baseUrl: "https://integrate.api.nvidia.com/v1",
+      model: "nvidia/nemotron-3.5-lightning-30b-a3b",
+      apiKeyEnv: "NVIDIA_API_KEY",
+      maxTokens: 4096,
+      supportsStreaming: true,
+      supportsTools: false,
+      supportsVision: false,
+      supportsAudio: false,
+      modalities: { text: true }
+    },
+    {
       id: 'qwen3.8-max',
       name: 'Qwen 3.8 Max',
       provider: 'qwen',
@@ -348,6 +362,7 @@ const DEFAULT_CONFIG: AIProviderConfig = {
     }
   ],
   fallbackChain: [
+    "nvidia-nemotron-lightning",
     'openrouter-claude-3.5-sonnet',
     'openrouter-gpt-4o',
     'openrouter-gpt-4o-mini',
@@ -373,7 +388,7 @@ const DEFAULT_CONFIG: AIProviderConfig = {
     'qwen3.7-plus-workspace',
     'qwen3.8-max-workspace'
   ],
-  defaultModel: 'qwen3.8-max',
+  defaultModel: "nvidia-nemotron-lightning",
   maxRetries: 3,
   retryDelay: 1000,
   timeout: 60000
@@ -413,17 +428,23 @@ export class AIProviderRegistry {
     return this.providerInstances.get(id);
   }
 
+  resolveTextModel(requested?: string): AIModelConfig | undefined {
+    const explicit = requested && requested !== "qwen3.6-flash" ? this.modelMap.get(requested) : undefined;
+    if (requested && requested !== "qwen3.6-flash") {
+      return explicit?.modalities.text && explicit.provider !== "local" && getApiKey(explicit.apiKeyEnv) ? explicit : undefined;
+    }
+    const ids = [...new Set([this.config.defaultModel, ...this.config.fallbackChain])];
+    return ids.map(id => this.modelMap.get(id)).find(m => m?.modalities.text && m.provider !== "local" && !!getApiKey(m.apiKeyEnv));
+  }
+
   async chat(request: AIRequest): Promise<{ text: string; provider: string; model: string; usage?: any; toolCalls?: ToolCall[]; finishReason: string; latencyMs: number }> {
     const startTime = Date.now();
-    const model = this.modelMap.get(request.model || this.config.defaultModel);
-
-    if (!model) {
-      throw new Error(`Model not found: ${request.model || this.config.defaultModel}`);
-    }
+    const model = this.resolveTextModel(request.model);
+    if (!model) throw new Error("No configured text model available");
 
     const attemptModel = async (modelId: string): Promise<any> => {
       const model = this.modelMap.get(modelId);
-      if (!model) throw new Error(`Model not found: ${modelId}`);
+      if (!model || !model.modalities.text || !getApiKey(model.apiKeyEnv)) throw new Error("Text provider not configured");
       const endpoint = safeProviderEndpoint(model.baseUrl);
       const providerModel = safeProviderModel(model.model);
       if (!endpoint || !providerModel) throw new Error(`Unsafe provider configuration: ${modelId}`);
@@ -433,8 +454,14 @@ export class AIProviderRegistry {
         name: providerModel, maxTokens: model.maxTokens, supportsTools: model.supportsTools
       }, maxTokens, false);
 
+      if (model.id === "nvidia-nemotron-lightning") {
+        body.max_tokens = body.max_completion_tokens;
+        delete body.max_completion_tokens;
+        body.chat_template_kwargs = { enable_thinking: false };
+      }
       const response = await fetch(endpoint, {
         method: 'POST',
+        redirect: 'error',
         headers: {
           'Authorization': `Bearer ${getApiKey(model.apiKeyEnv) || ''}`,
           'Content-Type': 'application/json'
@@ -455,6 +482,7 @@ export class AIProviderRegistry {
       ) || '';
       const toolCalls = payload.choices?.[0]?.message?.tool_calls;
       const finishReason = payload.choices?.[0]?.finish_reason || 'stop';
+      if (!text && !toolCalls?.length) throw new Error("Empty provider response");
 
       return {
         text,
@@ -467,7 +495,11 @@ export class AIProviderRegistry {
       };
     }
 
-    const modelsToTry = request.model ? [request.model] : [this.config.defaultModel, ...this.config.fallbackChain.filter(m => m !== this.config.defaultModel)];
+    const pinned = !!request.model && request.model !== "qwen3.6-flash";
+    const modelsToTry = pinned ? [model.id] : [...new Set([model.id, ...this.config.fallbackChain])].filter(id => {
+      const candidate = this.modelMap.get(id);
+      return candidate?.modalities.text && candidate.provider !== "local" && !!getApiKey(candidate.apiKeyEnv);
+    }).slice(0, 3);
 
     for (const modelId of modelsToTry) {
       try {
@@ -483,22 +515,29 @@ export class AIProviderRegistry {
   }
 
   async *streamChat(request: AIRequest): AsyncGenerator<any, void, unknown> {
-    const model = this.modelMap.get(request.model || this.config.defaultModel);
-    if (!model) throw new Error(`Model not found: ${request.model || this.config.defaultModel}`);
+    const model = this.resolveTextModel(request.model);
+    if (!model) throw new Error("No configured text model available");
     const endpoint = safeProviderEndpoint(model.baseUrl);
     const providerModel = safeProviderModel(model.model);
     if (!endpoint || !providerModel) throw new Error(`Unsafe provider configuration: ${model.id}`);
     const maxTokens = safeMaxTokens(request.maxTokens ?? 900);
 
+    const body = buildProviderBody(request, {
+      name: providerModel, maxTokens: model.maxTokens, supportsTools: model.supportsTools
+    }, maxTokens, true);
+    if (model.id === "nvidia-nemotron-lightning") {
+      body.max_tokens = body.max_completion_tokens;
+      delete body.max_completion_tokens;
+      body.chat_template_kwargs = { enable_thinking: false };
+    }
     const response = await fetch(endpoint, {
       method: 'POST',
+      redirect: 'error',
       headers: {
         'Authorization': `Bearer ${getApiKey(model.apiKeyEnv) || ''}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify(buildProviderBody(request, {
-        name: providerModel, maxTokens: model.maxTokens, supportsTools: model.supportsTools
-      }, maxTokens, true)),
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(DEFAULT_CONFIG.timeout)
     });
 
@@ -527,7 +566,8 @@ export class AIProviderRegistry {
           try {
             const parsed = JSON.parse(data);
             const delta = parsed.choices?.[0]?.delta;
-            const text = boundedProviderText(delta?.content, maxTokens);
+            // A streaming delta can be whitespace; trimming it corrupts words.
+            const text = typeof delta?.content === "string" && delta.content.length <= 65536 ? delta.content : "";
             if (text) yield { text, done: false };
             if (parsed.choices?.[0]?.finish_reason) {
               yield { text: '', done: true, finishReason: parsed.choices[0].finish_reason };
@@ -545,7 +585,8 @@ export class AIProviderRegistry {
 
   async checkAvailability(modelId: string): Promise<boolean> {
     const model = this.modelMap.get(modelId);
-    if (!model || model.provider === 'local') return true;
+    if (!model) return false;
+    if (model.provider === 'local') return true;
     return !!getApiKey(model.apiKeyEnv);
   }
 }
