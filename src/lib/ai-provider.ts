@@ -454,11 +454,6 @@ export class AIProviderRegistry {
         name: providerModel, maxTokens: model.maxTokens, supportsTools: model.supportsTools
       }, maxTokens, false);
 
-      if (model.id === "nvidia-nemotron-lightning") {
-        body.max_tokens = body.max_completion_tokens;
-        delete body.max_completion_tokens;
-        body.chat_template_kwargs = { enable_thinking: false };
-      }
       const response = await fetch(endpoint, {
         method: 'POST',
         redirect: 'error',
@@ -522,14 +517,6 @@ export class AIProviderRegistry {
     if (!endpoint || !providerModel) throw new Error(`Unsafe provider configuration: ${model.id}`);
     const maxTokens = safeMaxTokens(request.maxTokens ?? 900);
 
-    const body = buildProviderBody(request, {
-      name: providerModel, maxTokens: model.maxTokens, supportsTools: model.supportsTools
-    }, maxTokens, true);
-    if (model.id === "nvidia-nemotron-lightning") {
-      body.max_tokens = body.max_completion_tokens;
-      delete body.max_completion_tokens;
-      body.chat_template_kwargs = { enable_thinking: false };
-    }
     const response = await fetch(endpoint, {
       method: 'POST',
       redirect: 'error',
@@ -537,7 +524,9 @@ export class AIProviderRegistry {
         'Authorization': `Bearer ${getApiKey(model.apiKeyEnv) || ''}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify(body),
+      body: JSON.stringify(buildProviderBody(request, {
+        name: providerModel, maxTokens: model.maxTokens, supportsTools: model.supportsTools
+      }, maxTokens, true)),
       signal: AbortSignal.timeout(DEFAULT_CONFIG.timeout)
     });
 
