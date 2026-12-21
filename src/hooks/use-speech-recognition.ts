@@ -8,9 +8,9 @@ interface RecognitionLike {
   continuous: boolean;
   interimResults: boolean;
   maxAlternatives: number;
-  onresult: ((event: any) => void) | null;
+  onresult: ((event: unknown) => void) | null;
   onend: (() => void) | null;
-  onerror: ((event: any) => void) | null;
+  onerror: ((event: unknown) => void) | null;
   start: () => void;
   stop: () => void;
 }
@@ -33,13 +33,15 @@ function getConstructor(): SRConstructor | null {
 }
 
 export function useSpeechRecognition(language: string): UseSpeechRecognitionReturn {
-  const [supported] = useState<boolean>(() => getConstructor() !== null);
+  // Unsupported locales must not silently fall back to system-language recognition.
+  const supported = getConstructor() !== null && getSpeechLang(language) !== 'und';
   const [listening, setListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [error, setError] = useState<string | null>(null);
   const recRef = useRef<RecognitionLike | null>(null);
 
   useEffect(() => {
+    recRef.current = null;
     if (!supported) return;
     const SR = getConstructor();
     if (!SR) return;
@@ -49,7 +51,7 @@ export function useSpeechRecognition(language: string): UseSpeechRecognitionRetu
     rec.interimResults = true;
     rec.maxAlternatives = 1;
 
-    rec.onresult = (event: any) => {
+    rec.onresult = (event: unknown) => {
       const e = event as { results?: ArrayLike<ArrayLike<{ transcript?: string }>> };
       let text = '';
       const results = e.results;
@@ -61,7 +63,7 @@ export function useSpeechRecognition(language: string): UseSpeechRecognitionRetu
       }
       setTranscript(text);
     };
-    rec.onerror = (event: any) => {
+    rec.onerror = (event: unknown) => {
       const e = event as { error?: string };
       setError(e.error || 'error');
       setListening(false);
@@ -72,6 +74,10 @@ export function useSpeechRecognition(language: string): UseSpeechRecognitionRetu
 
     recRef.current = rec;
     return () => {
+      if (recRef.current === rec) recRef.current = null;
+      rec.onresult = null;
+      rec.onerror = null;
+      rec.onend = null;
       try {
         rec.stop();
       } catch { /* ignore */ }
@@ -80,7 +86,7 @@ export function useSpeechRecognition(language: string): UseSpeechRecognitionRetu
 
   const start = useCallback(() => {
     const rec = recRef.current;
-    if (!rec || listening) return;
+    if (!supported || !rec || listening) return;
     setError(null);
     setTranscript('');
     setListening(true);
@@ -89,7 +95,7 @@ export function useSpeechRecognition(language: string): UseSpeechRecognitionRetu
     } catch {
       setListening(false);
     }
-  }, [listening]);
+  }, [listening, supported]);
 
   const stop = useCallback(() => {
     const rec = recRef.current;

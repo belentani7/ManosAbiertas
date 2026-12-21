@@ -1,12 +1,15 @@
 'use client';
 
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Volume2, Square, Pause, Play, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAppStore } from '@/stores/app-store';
 import { useSpeech, getSpeechLang } from '@/hooks/use-speech';
+import { getSpeechPlaybackAction } from '@/lib/speech-locale';
 import { cn } from '@/lib/utils';
+
+// Deterministic visualizer bars avoid hydration mismatch and layout jitter.
+const WAVE_HEIGHTS = [5, 10, 7, 14, 9, 12, 6, 15, 8, 11, 5, 13, 7, 10, 14, 6, 12, 9, 15, 8] as const;
 
 interface TTSButtonProps {
   text: string;
@@ -24,12 +27,13 @@ export function TTSButton({
   className,
 }: TTSButtonProps) {
   const { language } = useAppStore();
-  const { speak, pause, resume, speaking, paused, supported } = useSpeech();
-  const [loading, setLoading] = useState(false);
+  const { speak, stop, pause, resume, speaking, paused, supported, error, pending } = useSpeech();
+  const reducedMotion = useReducedMotion();
 
   if (!supported) return null;
 
   function handleClick() {
+    if (pending) { stop(); return; }
     if (speaking) {
       if (paused) {
         resume();
@@ -37,34 +41,30 @@ export function TTSButton({
         pause();
       }
     } else {
-      setLoading(true);
-      // Small delay to show loading state
-      setTimeout(() => {
-        speak(text, { lang: getSpeechLang(language), rate: 0.9 });
-        setLoading(false);
-      }, 200);
+      speak(text, { lang: getSpeechLang(language), rate: 0.9 });
     }
   }
 
   return (
+    <>
     <Button
       onClick={handleClick}
       size={size}
       variant={speaking ? 'default' : variant}
       className={cn('gap-1.5', speaking && 'gradient-brand text-white', className)}
-      aria-label={speaking ? (paused ? 'Reanudar lectura' : 'Pausar lectura') : 'Escuchar en voz alta'}
+      aria-label={pending ? 'Cancelar preparación de voz' : speaking ? (paused ? 'Reanudar lectura' : 'Pausar lectura') : 'Escuchar en voz alta'}
     >
-      {loading ? (
-        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+      {pending ? (
+        <Loader2 className={cn('h-3.5 w-3.5', !reducedMotion && 'animate-spin')} />
       ) : speaking ? (
         paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />
       ) : (
         <Volume2 className="h-3.5 w-3.5" />
       )}
       <span className="hidden sm:inline">
-        {speaking ? (paused ? 'Reanudar' : 'Pausar') : label}
+        {pending ? 'Cancelar' : speaking ? (paused ? 'Reanudar' : 'Pausar') : label}
       </span>
-      {speaking && !paused && (
+      {speaking && !paused && !reducedMotion && (
         <span className="flex items-end gap-0.5 ml-1">
           <span className="w-0.5 h-2 bg-current rounded-full animate-pulse" style={{ animationDelay: '0ms' }} />
           <span className="w-0.5 h-3 bg-current rounded-full animate-pulse" style={{ animationDelay: '100ms' }} />
@@ -72,6 +72,8 @@ export function TTSButton({
         </span>
       )}
     </Button>
+    {error && <span role="alert" className="text-xs text-destructive max-w-xs">{error}</span>}
+    </>
   );
 }
 
@@ -80,25 +82,28 @@ export function TTSButton({
  */
 export function TTSPlayer({ text, title }: { text: string; title?: string }) {
   const { language } = useAppStore();
-  const { speak, stop, speaking, paused, resume, supported } = useSpeech();
+  const { speak, stop, pause, speaking, paused, resume, supported, error } = useSpeech();
+  const reduceMotion = useReducedMotion();
 
   if (!supported) return null;
 
   function handlePlay() {
-    if (speaking && paused) {
-      resume();
-    } else if (!speaking) {
-      speak(text, { lang: getSpeechLang(language), rate: 0.9 });
-    }
+    const action = getSpeechPlaybackAction(speaking, paused);
+    if (action === 'pause') pause();
+    else if (action === 'resume') resume();
+    else speak(text, { lang: getSpeechLang(language), rate: 0.9 });
   }
 
   return (
+    <>
+    {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
     <AnimatePresence>
       {speaking && (
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 20 }}
+          exit={reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+          transition={reduceMotion ? { duration: 0 } : undefined}
           className="fixed bottom-20 left-4 right-4 sm:left-auto sm:right-20 sm:w-80 z-40 bg-card border border-border rounded-xl shadow-2xl p-3 flex items-center gap-3"
         >
           <div className="w-9 h-9 rounded-full gradient-brand flex items-center justify-center flex-shrink-0">
@@ -108,14 +113,14 @@ export function TTSPlayer({ text, title }: { text: string; title?: string }) {
             <div className="text-xs font-medium truncate">
               {title || 'Reproduciendo contenido...'}
             </div>
-            <div className="flex items-center gap-0.5 mt-1">
-              {[...Array(20)].map((_, i) => (
+            <div className="flex items-center gap-0.5 mt-1" aria-hidden="true">
+              {WAVE_HEIGHTS.map((height, i) => (
                 <span
                   key={i}
-                  className="w-0.5 bg-primary rounded-full animate-pulse"
+                  className={cn('w-0.5 bg-primary rounded-full', !reduceMotion && 'animate-pulse')}
                   style={{
-                    height: `${4 + Math.random() * 12}px`,
-                    animationDelay: `${i * 50}ms`,
+                    height: `${height}px`,
+                    animationDelay: reduceMotion ? undefined : `${i * 50}ms`,
                   }}
                 />
               ))}
@@ -144,5 +149,6 @@ export function TTSPlayer({ text, title }: { text: string; title?: string }) {
         </motion.div>
       )}
     </AnimatePresence>
+    </>
   );
 }
