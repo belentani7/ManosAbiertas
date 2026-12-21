@@ -12,10 +12,11 @@ export const CAMPUS_FILES = Object.freeze([
   'index.html', 'favicon.svg', 'tokens.css', 'app.js', 'course-core.mjs',
   'course-viewer.mjs', 'sw.js', 'manifest.webmanifest', 'belentani-edu-terminal.js',
 ]);
-export const CAMPUS_DIRECTORIES = Object.freeze(['cursos', 'voces']);
+export const CAMPUS_DIRECTORIES = Object.freeze(['cursos', 'voces', 'escudo']);
 
 export const INSTITUTIONAL_FILES = Object.freeze([
-  'index.html', 'orientacion.html', 'programas.html',
+  'index.html', 'orientacion.html', 'programas.html', 'guia-web.html',
+  'assets/online-guide.css', 'assets/online-guide.js',
   'taller-documentos.html', 'taller-criterio-ia.html', 'taller-puente-pt-es.html',
   'empleo.html', 'recursos.html', 'proyecto.html',
   'idiomas.html', 'ofimatica.html', 'inteligencia-artificial.html',
