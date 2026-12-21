@@ -15,7 +15,12 @@ for(const page of pages){
   assert.equal((html.match(/<h1\b/g)||[]).length,1);
   assert.match(html,/<nav\b[^>]*aria-label="Navegación principal"/);
   assert.match(html,/<meta name="description" content="[^"]+"/);
-  assert.match(html,/href="\.\/campus\/"/);
+  // Both directory URLs and explicit index.html are valid campus entry points.
+  // The explicit filename also works when opening the exported site offline.
+  const nav=html.match(/<nav\b[^>]*aria-label="Navegación principal"[^>]*>[\s\S]*?<\/nav>/);
+  assert.ok(nav, page+' has a complete primary navigation');
+  assert.match(nav[0], /href="\.\/campus\/(?:index\.html)?"/);
+  assert.ok(existsSync(resolve(root,'campus/index.html')), page+': missing campus entry point');
  });
  test(page+' uses real internal links',()=>{
   const html=read(page);
