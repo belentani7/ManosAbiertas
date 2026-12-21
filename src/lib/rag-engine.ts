@@ -37,31 +37,11 @@ export interface RAGConfig {
   rerankModel?: string;
 }
 
-const DEFAULT_RAG_CONFIG: RAGConfig = {
-  embeddingModel: 'text-embedding-3-small',
-  embeddingProvider: 'openai',
-  embeddingDimension: 1536,
-  chunkSize: 800,
-  chunkOverlap: 150,
-  topK: 10,
-  similarityThreshold: 0.7,
-  maxContextTokens: 4000,
-  rerankModel: 'cross-encoder/ms-marco-MiniLM-L-6-v2'
-};
-
-interface VectorStore {
-  upsert(chunks: DocumentChunk[]): Promise<void>;
-  search(queryEmbedding: number[], topK: number, filter?: Record<string, any>): Promise<any[]>;
-  delete(ids: string[]): Promise<void>;
-  clear(): Promise<void>;
-  count(): Promise<number>;
-}
-
 class InMemoryVectorStore {
-  private chunks: any[] = [];
+  private chunks: DocumentChunk[] = [];
   private embeddings: Map<string, number[]> = new Map();
 
-  async upsert(chunks: any[]): Promise<void> {
+  async upsert(chunks: DocumentChunk[]): Promise<void> {
     for (const chunk of chunks) {
       this.chunks = this.chunks.filter(c => c.id !== chunk.id);
       this.chunks.push(chunk);
@@ -79,13 +59,13 @@ class InMemoryVectorStore {
     return dot / (Math.sqrt(normA) * Math.sqrt(normB));
   }
 
-  async search(queryEmbedding: number[], topK: number, filter?: Record<string, any>): Promise<any[]> {
-    const results: any[] = [];
+  async search(queryEmbedding: number[], topK: number, filter?: Record<string, unknown>): Promise<SearchResult[]> {
+    const results: SearchResult[] = [];
     for (const chunk of this.chunks) {
       if (filter) {
         let match = true;
         for (const [key, value] of Object.entries(filter)) {
-          const metaValue = (chunk.metadata as any)[key];
+          const metaValue = (chunk.metadata as Record<string, unknown>)[key];
           if (Array.isArray(value)) {
             if (!value.includes(metaValue)) { match = false; break; }
           } else if (metaValue !== value) {
@@ -99,7 +79,7 @@ class InMemoryVectorStore {
       if (!embedding) continue;
       const score = this.cosineSimilarity(queryEmbedding, embedding);
       if (score >= 0.5) {
-        results.push({ chunk, score });
+        results.push({ chunk, score, rank: results.length });
       }
     }
     return results.sort((a, b) => b.score - a.score).slice(0, topK).map((r, i) => ({ chunk: r.chunk, score: r.score, rank: i }));
@@ -120,33 +100,13 @@ class InMemoryVectorStore {
   }
 }
 
-function createVectorStore() {
-  return new InMemoryVectorStore();
-}
-
-function chunkText(text: string, chunkSize: number, overlap: number): string[] {
-  const chunks: string[] = [];
-  let start = 0;
-  while (start < text.length) {
-    const end = Math.min(start + chunkSize, text.length);
-    chunks.push(text.slice(start, end));
-    start += chunkSize - overlap;
-  }
-  return chunks.filter(c => c.trim().length > 50);
-}
-
-async function generateEmbedding(text: string, model: any): Promise<number[]> {
-  // Mock embedding - replace with real embedding API
-  return new Array(1536).fill(0).map(() => Math.random());
-}
-
 export class RAGEngine {
-  private store: any;
-  private config: any;
+  private store: InMemoryVectorStore;
+  private config: RAGConfig;
   private chunkSize: number;
   private chunkOverlap: number;
 
-  constructor(config: any = {}) {
+  constructor(_config: Partial<RAGConfig> = {}) {
     this.config = {
       embeddingModel: 'text-embedding-3-small',
       embeddingProvider: 'openai',
@@ -156,42 +116,43 @@ export class RAGEngine {
       topK: 10,
       similarityThreshold: 0.7,
       maxContextTokens: 4000,
-      rerankModel: 'cross-encoder/ms-marco-MiniLM-L-6-v2'
+      rerankModel: 'cross-encoder/ms-marco-MiniLM-L-6-v2',
+      ..._config
     };
-    this.chunkSize = 800;
-    this.chunkOverlap = 150;
-    this.store = { upsert: async () => {}, search: async () => [], delete: async () => {}, clear: async () => {}, count: async () => 0 };
+    this.chunkSize = this.config.chunkSize;
+    this.chunkOverlap = this.config.chunkOverlap;
+    this.store = new InMemoryVectorStore();
   }
 
   async initialize(): Promise<void> {
     // Initialize vector store
   }
 
-  async embedText(text: string): Promise<number[]> {
-    return new Array(1536).fill(0).map(() => Math.random());
+  async embedText(_text: string): Promise<number[]> {
+    return new Array(this.config.embeddingDimension).fill(0).map(() => Math.random());
   }
 
-  async indexResources(resources: any[]): Promise<number> {
+  async indexResources(_resources: DocumentChunk[]): Promise<number> {
     return 0;
   }
 
-  async indexGuides(guides: any[]): Promise<number> {
+  async indexGuides(_guides: DocumentChunk[]): Promise<number> {
     return 0;
   }
 
-  async search(query: string, options: any = {}): Promise<any[]> {
+  async search(query: string, _options: Record<string, unknown> = {}): Promise<SearchResult[]> {
     return [];
   }
 
-  async generateContext(query: string, options: any = {}): Promise<{ context: string; sources: any[] }> {
+  async generateContext(query: string, _options: Record<string, unknown> = {}): Promise<{ context: string; sources: SearchResult[] }> {
     return { context: '', sources: [] };
   }
 
-  async getStats(): Promise<any> {
+  async getStats(): Promise<{ totalChunks: number; storeType: string }> {
     return { totalChunks: 0, storeType: 'InMemoryVectorStore' };
   }
 
-  async healthCheck(): Promise<any> {
+  async healthCheck(): Promise<{ healthy: boolean; latencyMs: number; details: { store: string } }> {
     return { healthy: true, latencyMs: 0, details: { store: 'InMemoryVectorStore' } };
   }
 }

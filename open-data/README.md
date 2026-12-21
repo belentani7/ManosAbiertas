@@ -11,3 +11,13 @@ Orden de idiomas del ecosistema: **PT > ES > EN > CA**.
 Las fuentes y licencias de cada dato estan en `topics.json`. Revisa la licencia
 concreta antes de uso comercial. Regeneracion: `python enrich_portals.py <portal>`
 en el proyecto `edu-open-data`.
+
+
+## Producto
+Véase `plataforma/OFERTA.md`.
+
+
+## 🌌 Módulo Integrado BELENTANI MAX+ (Tutor IA, Voz Humana y Terminal Win)
+- **Tutor IA Adaptativo**: Asistencia pedagógica y técnica integrada.
+- **Voz Humana de Artista**: Síntesis de voz con perfil Belentani (andrógino sutil, close-mic, -14 LUFS).
+- **Terminal Windows 11 Simulada**: Interfaz de comandos interactiva integrada.

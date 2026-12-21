@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Sparkles, FileText, BookOpen, Database, Shield, Phone, Globe, Heart, Users, GraduationCap, ChevronRight, Star, Wrench, Calendar } from 'lucide-react';
+import { ArrowRight, Sparkles, FileText, BookOpen, Database, Shield, Phone, Globe, Heart, Users, GraduationCap, ChevronRight, Star, Wrench, Calendar, Compass } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -154,7 +154,25 @@ export function HomeSection() {
                 <Sparkles className="h-5 w-5 text-primary" />
                 {t.hero_cta_learn}
               </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                onClick={() => setActiveSection('courses')}
+                className="gap-2 h-12 px-7"
+              >
+                <GraduationCap className="h-5 w-5 text-primary" aria-hidden="true" />
+                {language === 'pt' ? 'Explorar cursos' : language === 'en' ? 'Browse courses' : 'Explorar cursos'}
+              </Button>
             </div>
+
+            <a
+              href="/orientacion.html"
+              className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary/50 bg-white/80 px-5 py-3 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-primary/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:bg-card/80"
+            >
+              <Compass className="h-4 w-4 text-primary" aria-hidden="true" />
+              {language === 'pt' ? 'Escolher meu caminho de aprendizagem' : language === 'en' ? 'Choose my learning path' : 'Elegir mi ruta de aprendizaje'}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
 
             {/* Visual mockup - CV preview + AI chat */}
             <motion.div
@@ -313,7 +331,6 @@ export function HomeSection() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {quickAccess.map((item, i) => {
-            const Icon = item.icon;
             return (
               <motion.button
                 key={item.id}

@@ -6,7 +6,6 @@ import { MessageCircle, X, Send, Sparkles, Loader2, RotateCcw, Bot, User, Lightb
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAppStore } from '@/stores/app-store';
 import { cn } from '@/lib/utils';
 import { getOfflineTutorReply } from '@/lib/offline-tutor';
@@ -58,7 +57,7 @@ export function AIAssistant() {
   // Push recognized speech into the input
   useEffect(() => {
     if (transcript) setInput((prev) => (listening ? transcript : prev));
-     
+
   }, [transcript]);
 
   // Load chat history from localStorage on mount
@@ -66,7 +65,7 @@ export function AIAssistant() {
     const parsed = readStoredChat(getLocalStorageItem(STORAGE_KEY));
     if (parsed.length > 0) {
       // Client-only history hydration after the deterministic server render.
-       
+
       setMessages(parsed);
     }
     setAiUsedToday(readMaiaBudget(typeof window === 'undefined' ? null : window.localStorage, new Date()).used);

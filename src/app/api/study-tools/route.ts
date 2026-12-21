@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { invokeAIText } from '@/lib/ai-provider';
 import { aiLanguageInstruction } from '@/lib/ai-language';
+import { offlineStudyText } from '@/lib/study-offline';
 import { studyToolsSchema, type StudyToolsRequest } from '@/lib/api-request-schemas';
 import { apiError, apiJson, enforceRateLimit, hasRemoteAIConsent, readJsonBody, reportServerError } from '@/lib/api-security';
 
@@ -63,28 +64,23 @@ ${content}
 Formato: lista numerada, cada punto en una línea, máximo 15 palabras por punto.`;
     }
 
-    const offline = () => {
-        const sentences = content.split(/(?<=[.!?])\s+/).filter((s) => s.trim().length > 20);
-        if (body.tool === 'questions') {
-          const qs = (sentences.slice(0, 3).map((s, i) => ({
-            question: `¿Qué se dice sobre "${s.trim().slice(0, 60)}..."?`,
-            hint: 'Repasa el texto y busca la idea principal.',
-          })));
-          return JSON.stringify({ questions: qs });
-        }
-        return sentences.slice(0, 5).map((s, i) => `${i + 1}. ${s.trim().slice(0, 120)}`).join('\n');
-      };
+    const offline = () => offlineStudyText(content, lang, body.tool);
 
     const result = remoteConsent
       ? await invokeAIText(systemPrompt, userPrompt, { offline })
       : { text: offline(), provider: 'offline' as const };
 
-    if (!result.text) {
+    // Providers can return HTTP 200 with an empty completion. Keep the
+    // exercise usable without claiming that remote AI generated a result.
+    const effective = result.text
+      ? result
+      : { text: offline(), provider: 'offline' as const };
+    if (!effective.text) {
       return apiError('AI_UNAVAILABLE', 'El servicio de estudio no está disponible.', 503, { text: '' });
     }
 
-    return apiJson({ text: result.text, ok: true, tool: body.tool, provider: result.provider, degraded: result.provider === 'offline' });
-  } catch (error: unknown) {
+    return apiJson({ text: effective.text, ok: true, tool: body.tool, provider: effective.provider, degraded: effective.provider === 'offline' });
+  } catch (error: any) {
     reportServerError('study-tools-api', error);
     return apiError('INTERNAL_ERROR', 'No se pudo procesar la solicitud.', 500, { text: '' });
   }

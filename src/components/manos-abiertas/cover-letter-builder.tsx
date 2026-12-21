@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Sparkles, Loader2, Copy, RotateCcw, Printer, Building2, Briefcase, User, FileText } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -44,7 +43,7 @@ export function CoverLetterBuilder({ remoteAIConsent }: { remoteAIConsent: boole
   useEffect(() => {
     const data = readStoredCoverLetter(getLocalStorageItem(STORAGE_KEY));
     if (data) {
-         
+
         if (data.fullName) setFullName(data.fullName);
         if (data.profession) setProfession(data.profession);
         if (data.companyName) setCompanyName(data.companyName);
@@ -54,7 +53,7 @@ export function CoverLetterBuilder({ remoteAIConsent }: { remoteAIConsent: boole
         if (data.tone) setTone(data.tone);
         if (data.letter) setLetter(data.letter);
         if (data.savedAt) setSavedAt(new Date(data.savedAt));
-         
+
     }
   }, []);
 

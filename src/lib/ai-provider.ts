@@ -1,5 +1,13 @@
 import { readBoundedJson } from './network-json';
-import { boundedProviderText, providerTextFromPayload, safeMaxTokens, safeProviderEndpoint, safeProviderModel } from './provider-security';
+import {
+  boundedProviderText,
+  buildProviderBody,
+  providerTextFromPayload,
+  safeMaxTokens,
+  safeProviderEndpoint,
+  safeProviderModel,
+  takeSseLines
+} from './provider-security';
 
 export type ProviderMessage = { role: 'system' | 'user' | 'assistant' | 'tool'; content: string; tool_calls?: ToolCall[]; tool_call_id?: string; name?: string };
 
@@ -85,6 +93,20 @@ export interface AIProvider {
 
 const DEFAULT_CONFIG: AIProviderConfig = {
   models: [
+    {
+      id: "nvidia-nemotron-lightning",
+      name: "Nemotron 3.5 Lightning (NVIDIA)",
+      provider: "nvidia",
+      baseUrl: "https://integrate.api.nvidia.com/v1",
+      model: "nvidia/nemotron-3.5-lightning-30b-a3b",
+      apiKeyEnv: "NVIDIA_API_KEY",
+      maxTokens: 4096,
+      supportsStreaming: true,
+      supportsTools: false,
+      supportsVision: false,
+      supportsAudio: false,
+      modalities: { text: true }
+    },
     {
       id: 'qwen3.8-max',
       name: 'Qwen 3.8 Max',
@@ -340,6 +362,7 @@ const DEFAULT_CONFIG: AIProviderConfig = {
     }
   ],
   fallbackChain: [
+    "nvidia-nemotron-lightning",
     'openrouter-claude-3.5-sonnet',
     'openrouter-gpt-4o',
     'openrouter-gpt-4o-mini',
@@ -365,158 +388,11 @@ const DEFAULT_CONFIG: AIProviderConfig = {
     'qwen3.7-plus-workspace',
     'qwen3.8-max-workspace'
   ],
-  defaultModel: 'qwen3.8-max',
+  defaultModel: "nvidia-nemotron-lightning",
   maxRetries: 3,
   retryDelay: 1000,
   timeout: 60000
 };
-
-function buildHeaders(apiKey: string): Record<string, string> {
-  return {
-    'Authorization': `Bearer ${apiKey}`,
-    'Content-Type': 'application/json',
-    'Accept': 'application/json'
-  };
-}
-
-async function callProvider(
-  provider: AIModelConfig,
-  messages: ProviderMessage[],
-  options: {
-    maxTokens: number;
-    temperature?: number;
-    topP?: number;
-    tools?: ToolDefinition[];
-    toolChoice?: AIRequest['toolChoice'];
-    stream?: boolean;
-    responseFormat?: AIRequest['responseFormat'];
-    signal?: AbortSignal;
-  }
-): Promise<Response> {
-  const apiKey = getApiKey(provider.apiKeyEnv);
-  if (!apiKey && provider.provider !== 'local') {
-    throw new Error(`API key not found for ${provider.id} (env: ${provider.apiKeyEnv})`);
-  }
-
-  const endpoint = `${provider.baseUrl.replace(/\/+$/, '')}/chat/completions`;
-  const safeModel = provider.model;
-
-  const body: Record<string, unknown> = {
-    model: safeModel,
-    messages,
-    max_completion_tokens: Math.min(options.maxTokens, provider.maxTokens),
-    temperature: options.temperature ?? 0.7,
-    top_p: options.topP ?? 0.95,
-    stream: options.stream ?? false
-  };
-
-  if (options.tools && options.tools.length > 0 && provider.supportsTools) {
-    body.tools = options.tools;
-    if (options.toolChoice) body.tool_choice = options.toolChoice;
-  }
-
-  if (options.responseFormat) {
-    body.response_format = options.responseFormat;
-  }
-
-  const response = await fetch(provider.baseUrl.replace(/\/+$/, '') + '/chat/completions', {
-    method: 'POST',
-    headers: buildHeaders(getApiKey(provider.apiKeyEnv) || ''),
-    body: JSON.stringify(body),
-    signal: options.signal || AbortSignal.timeout(DEFAULT_CONFIG.timeout)
-  });
-
-  return response;
-}
-
-async function* streamResponse(
-  provider: AIModelConfig,
-  messages: ProviderMessage[],
-  options: {
-    maxTokens: number;
-    temperature?: number;
-    topP?: number;
-    tools?: ToolDefinition[];
-    toolChoice?: AIRequest['toolChoice'];
-    responseFormat?: AIRequest['responseFormat'];
-    signal?: AbortSignal;
-  }
-): AsyncGenerator<StreamChunk, void, unknown> {
-  const response = await callProvider(provider, messages, { ...options, stream: true });
-
-  if (!response.ok) {
-    const errorText = await response.text().catch(() => '');
-    throw new Error(`${provider.id} HTTP ${response.status}: ${errorText}`);
-  }
-
-  const reader = response.body?.getReader();
-  if (!reader) throw new Error('No response body');
-
-  const decoder = new TextDecoder();
-  let buffer = '';
-
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split('\n');
-      buffer = lines.pop() || '';
-
-      for (const line of lines) {
-        if (!line.startsWith('data: ')) continue;
-        const data = line.slice(6).trim();
-        if (data === '[DONE]') {
-          yield { text: '', done: true, finishReason: 'stop' };
-          return;
-        }
-
-        try {
-          const parsed = JSON.parse(data);
-          const delta = parsed.choices?.[0]?.delta;
-          if (!delta) continue;
-
-          const chunk: StreamChunk = {
-            text: delta.content || '',
-            toolCalls: delta.tool_calls,
-            finishReason: parsed.choices?.[0]?.finish_reason,
-            done: false
-          };
-          yield chunk;
-
-          if (parsed.choices?.[0]?.finish_reason) {
-            yield { text: '', done: true, finishReason: parsed.choices[0].finish_reason };
-            return;
-          }
-        } catch {
-          // Ignore parse errors for partial chunks
-        }
-      }
-    }
-  } finally {
-    reader.releaseLock();
-  }
-}
-
-async function executeWithRetry<T>(
-  fn: () => Promise<T>,
-  retries: number,
-  delay: number
-): Promise<T> {
-  let lastError: Error | null = null;
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    try {
-      return await fn();
-    } catch (error) {
-      lastError = error instanceof Error ? error : new Error(String(error));
-      if (attempt < retries) {
-        await new Promise(r => setTimeout(r, delay * Math.pow(2, attempt)));
-      }
-    }
-  }
-  throw lastError!;
-}
 
 export class AIProviderRegistry {
   private config: AIProviderConfig;
@@ -552,74 +428,56 @@ export class AIProviderRegistry {
     return this.providerInstances.get(id);
   }
 
+  resolveTextModel(requested?: string): AIModelConfig | undefined {
+    const explicit = requested && requested !== "qwen3.6-flash" ? this.modelMap.get(requested) : undefined;
+    if (requested && requested !== "qwen3.6-flash") {
+      return explicit?.modalities.text && explicit.provider !== "local" && getApiKey(explicit.apiKeyEnv) ? explicit : undefined;
+    }
+    const ids = [...new Set([this.config.defaultModel, ...this.config.fallbackChain])];
+    return ids.map(id => this.modelMap.get(id)).find(m => m?.modalities.text && m.provider !== "local" && !!getApiKey(m.apiKeyEnv));
+  }
+
   async chat(request: AIRequest): Promise<{ text: string; provider: string; model: string; usage?: any; toolCalls?: ToolCall[]; finishReason: string; latencyMs: number }> {
     const startTime = Date.now();
-    const modelId = request.model || this.config.defaultModel;
-    const model = this.modelMap.get(request.model || this.config.defaultModel);
-
-    if (!model) {
-      throw new Error(`Model not found: ${request.model || this.config.defaultModel}`);
-    }
-
-    const messages: ProviderMessage[] = [
-      ...(request.systemPrompt ? [{ role: 'system' as const, content: request.systemPrompt }] : []),
-      ...request.messages
-    ];
+    const model = this.resolveTextModel(request.model);
+    if (!model) throw new Error("No configured text model available");
 
     const attemptModel = async (modelId: string): Promise<any> => {
       const model = this.modelMap.get(modelId);
-      if (!model) throw new Error(`Model not found: ${modelId}`);
+      if (!model || !model.modalities.text || !getApiKey(model.apiKeyEnv)) throw new Error("Text provider not configured");
+      const endpoint = safeProviderEndpoint(model.baseUrl);
+      const providerModel = safeProviderModel(model.model);
+      if (!endpoint || !providerModel) throw new Error(`Unsafe provider configuration: ${modelId}`);
+      const maxTokens = safeMaxTokens(request.maxTokens ?? 900);
 
-      const maxTokens = Math.min(request.maxTokens || 900, model.maxTokens);
-      const temperature = request.temperature ?? 0.7;
-      const topP = request.topP ?? 0.95;
+      const body = buildProviderBody(request, {
+        name: providerModel, maxTokens: model.maxTokens, supportsTools: model.supportsTools
+      }, maxTokens, false);
 
-      const body: Record<string, unknown> = {
-        model: model.model,
-        messages: [
-          ...(request.systemPrompt ? [{ role: 'system', content: request.systemPrompt }] : []),
-          ...request.messages
-        ],
-        max_completion_tokens: Math.min(request.maxTokens || 900, model.maxTokens),
-        temperature: request.temperature ?? 0.7,
-        top_p: request.topP ?? 0.95,
-        stream: false
-      };
-
-      if (request.tools && request.tools.length > 0 && model.supportsTools) {
-        (body as any).tools = request.tools;
-        if (request.toolChoice) (body as any).tool_choice = request.toolChoice;
-      }
-
-      if (request.responseFormat) {
-        (body as any).response_format = request.responseFormat;
-      }
-
-      const response = await fetch(`${model.baseUrl.replace(/\/+$/, '')}/chat/completions`, {
+      const response = await fetch(endpoint, {
         method: 'POST',
+        redirect: 'error',
         headers: {
           'Authorization': `Bearer ${getApiKey(model.apiKeyEnv) || ''}`,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          model: model.model,
-          messages: [
-            ...(request.systemPrompt ? [{ role: 'system', content: request.systemPrompt }] : []),
-            ...request.messages
-          ],
-          max_completion_tokens: Math.min(request.maxTokens || 900, model.maxTokens),
-          temperature: request.temperature ?? 0.7,
-          top_p: request.topP ?? 0.95,
-          stream: false
-        }),
+        body: JSON.stringify(body),
         signal: AbortSignal.timeout(DEFAULT_CONFIG.timeout)
       });
 
+      // Non-2xx JSON error envelopes are not successful chat completions.
+      // Throw so the provider fallback chain can try the next configured model.
+      if (!response.ok) throw new Error(`Provider HTTP ${response.status}`);
+
       const payload = await readBoundedJson(response, 1_000_000) as {
         choices?: { message?: { content?: string; tool_calls?: ToolCall[] }; finish_reason?: string }[];         usage?: Record<string, number>;       };
-      const text = payload.choices?.[0]?.message?.content || '';
+      const text = boundedProviderText(
+        providerTextFromPayload(payload, Math.min(65_536, maxTokens * 16)),
+        maxTokens
+      ) || '';
       const toolCalls = payload.choices?.[0]?.message?.tool_calls;
       const finishReason = payload.choices?.[0]?.finish_reason || 'stop';
+      if (!text && !toolCalls?.length) throw new Error("Empty provider response");
 
       return {
         text,
@@ -632,10 +490,12 @@ export class AIProviderRegistry {
       };
     }
 
-    const fallbackChain = this.config.fallbackChain;
-    const modelsToTry = request.model ? [request.model] : [this.config.defaultModel, ...this.config.fallbackChain.filter(m => m !== this.config.defaultModel)];
+    const pinned = !!request.model && request.model !== "qwen3.6-flash";
+    const modelsToTry = pinned ? [model.id] : [...new Set([model.id, ...this.config.fallbackChain])].filter(id => {
+      const candidate = this.modelMap.get(id);
+      return candidate?.modalities.text && candidate.provider !== "local" && !!getApiKey(candidate.apiKeyEnv);
+    }).slice(0, 3);
 
-    const lastError: Error | null = null;
     for (const modelId of modelsToTry) {
       try {
         const result = await attemptModel(modelId);
@@ -650,31 +510,23 @@ export class AIProviderRegistry {
   }
 
   async *streamChat(request: AIRequest): AsyncGenerator<any, void, unknown> {
-    const model = this.modelMap.get(request.model || this.config.defaultModel);
-    if (!model) throw new Error(`Model not found: ${request.model || this.config.defaultModel}`);
+    const model = this.resolveTextModel(request.model);
+    if (!model) throw new Error("No configured text model available");
+    const endpoint = safeProviderEndpoint(model.baseUrl);
+    const providerModel = safeProviderModel(model.model);
+    if (!endpoint || !providerModel) throw new Error(`Unsafe provider configuration: ${model.id}`);
+    const maxTokens = safeMaxTokens(request.maxTokens ?? 900);
 
-    const messages: any[] = [
-      ...(request.systemPrompt ? [{ role: 'system', content: request.systemPrompt }] : []),
-      ...request.messages
-    ];
-
-    const response = await fetch(`${model.baseUrl.replace(/\/+$/, '')}/chat/completions`, {
+    const response = await fetch(endpoint, {
       method: 'POST',
+      redirect: 'error',
       headers: {
         'Authorization': `Bearer ${getApiKey(model.apiKeyEnv) || ''}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        model: model.model,
-        messages: [
-          ...(request.systemPrompt ? [{ role: 'system', content: request.systemPrompt }] : []),
-          ...request.messages
-        ],
-        max_completion_tokens: Math.min(request.maxTokens || 900, model.maxTokens),
-        temperature: request.temperature ?? 0.7,
-        top_p: request.topP ?? 0.95,
-        stream: true
-      }),
+      body: JSON.stringify(buildProviderBody(request, {
+        name: providerModel, maxTokens: model.maxTokens, supportsTools: model.supportsTools
+      }, maxTokens, true)),
       signal: AbortSignal.timeout(DEFAULT_CONFIG.timeout)
     });
 
@@ -684,17 +536,18 @@ export class AIProviderRegistry {
     if (!reader) throw new Error('No response body');
 
     const decoder = new TextDecoder();
-    const buffer = '';
+    let buffer = '';
 
     try {
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
 
-        const chunk = decoder.decode(value, { stream: true });
-        for (const line of (buffer + chunk).split('\n')) {
-          if (!line.startsWith('data: ')) continue;
-          const data = line.slice(6).trim();
+        const frame = takeSseLines(buffer + decoder.decode(value, { stream: true }));
+        buffer = frame.remainder;
+        for (const line of frame.lines) {
+          if (!line.startsWith('data:')) continue;
+          const data = line.slice(5).trim();
           if (data === '[DONE]') {
             yield { text: '', done: true, finishReason: 'stop' };
             return;
@@ -702,16 +555,16 @@ export class AIProviderRegistry {
           try {
             const parsed = JSON.parse(data);
             const delta = parsed.choices?.[0]?.delta;
-            if (delta?.content) {
-              yield { text: delta.content, done: false };
-            }
+            // A streaming delta can be whitespace; trimming it corrupts words.
+            const text = typeof delta?.content === "string" && delta.content.length <= 65536 ? delta.content : "";
+            if (text) yield { text, done: false };
             if (parsed.choices?.[0]?.finish_reason) {
               yield { text: '', done: true, finishReason: parsed.choices[0].finish_reason };
               return;
             }
           } catch {
-              // Ignore parse errors in stream
-            }
+            // Invalid provider events are ignored; a partial event is buffered above.
+          }
         }
       }
     } finally {
@@ -721,7 +574,8 @@ export class AIProviderRegistry {
 
   async checkAvailability(modelId: string): Promise<boolean> {
     const model = this.modelMap.get(modelId);
-    if (!model || model.provider === 'local') return true;
+    if (!model) return false;
+    if (model.provider === 'local') return true;
     return !!getApiKey(model.apiKeyEnv);
   }
 }

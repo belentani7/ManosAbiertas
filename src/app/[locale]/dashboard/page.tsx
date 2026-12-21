@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PrismaClient } from "@prisma/client";
 import { LearnerDashboard } from "@/components/manos-abiertas/course-ui/LearnerDashboard";
 
@@ -29,8 +30,13 @@ export default async function DashboardPage({
         Continúa tus cursos y consulta tu progreso. No necesitas una cuenta.
       </p>
       <p className="mb-8 text-sm text-muted-foreground">
-        Tus datos se conservan únicamente en este navegador: puedes exportarlos, restaurarlos o eliminarlos.
-        Todavía no existe sincronización entre dispositivos.
+        Tus datos se conservan en este navegador: puedes exportarlos, restaurarlos o eliminarlos.
+        Si creas una cuenta gratuita en{' '}
+        <Link className="font-medium underline" href={`/${locale}/cuenta`}>
+          Tu cuenta
+        </Link>
+        , el progreso también se sincroniza entre dispositivos y podrás emitir credenciales
+        verificables.
       </p>
       <LearnerDashboard
         locale={locale}

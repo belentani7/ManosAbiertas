@@ -1,6 +1,5 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Volume2, Square, Pause, Play, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -28,12 +27,13 @@ export function TTSButton({
   className,
 }: TTSButtonProps) {
   const { language } = useAppStore();
-  const { speak, stop, pause, resume, speaking, paused, supported, error } = useSpeech();
-  const [loading, setLoading] = useState(false);
+  const { speak, stop, pause, resume, speaking, paused, supported, error, pending } = useSpeech();
+  const reducedMotion = useReducedMotion();
 
   if (!supported) return null;
 
   function handleClick() {
+    if (pending) { stop(); return; }
     if (speaking) {
       if (paused) {
         resume();
@@ -41,12 +41,7 @@ export function TTSButton({
         pause();
       }
     } else {
-      setLoading(true);
-      // Small delay to show loading state
-      setTimeout(() => {
-        speak(text, { lang: getSpeechLang(language), rate: 0.9 });
-        setLoading(false);
-      }, 200);
+      speak(text, { lang: getSpeechLang(language), rate: 0.9 });
     }
   }
 
@@ -57,19 +52,19 @@ export function TTSButton({
       size={size}
       variant={speaking ? 'default' : variant}
       className={cn('gap-1.5', speaking && 'gradient-brand text-white', className)}
-      aria-label={speaking ? (paused ? 'Reanudar lectura' : 'Pausar lectura') : 'Escuchar en voz alta'}
+      aria-label={pending ? 'Cancelar preparación de voz' : speaking ? (paused ? 'Reanudar lectura' : 'Pausar lectura') : 'Escuchar en voz alta'}
     >
-      {loading ? (
-        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+      {pending ? (
+        <Loader2 className={cn('h-3.5 w-3.5', !reducedMotion && 'animate-spin')} />
       ) : speaking ? (
         paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />
       ) : (
         <Volume2 className="h-3.5 w-3.5" />
       )}
       <span className="hidden sm:inline">
-        {speaking ? (paused ? 'Reanudar' : 'Pausar') : label}
+        {pending ? 'Cancelar' : speaking ? (paused ? 'Reanudar' : 'Pausar') : label}
       </span>
-      {speaking && !paused && (
+      {speaking && !paused && !reducedMotion && (
         <span className="flex items-end gap-0.5 ml-1">
           <span className="w-0.5 h-2 bg-current rounded-full animate-pulse" style={{ animationDelay: '0ms' }} />
           <span className="w-0.5 h-3 bg-current rounded-full animate-pulse" style={{ animationDelay: '100ms' }} />

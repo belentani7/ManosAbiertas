@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { FileText, Plus, Trash2, Sparkles, Download, Printer, Eye, User, Briefcase, GraduationCap, Award, Languages, Palette, Loader2, Check, Lightbulb, Save, RotateCcw, Mail, Target } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -25,6 +24,7 @@ import { RemoteAIConsent } from './remote-ai-consent';
 import { getLocalStorageItem, readStoredCV } from '@/lib/local-data';
 import { readApiText } from '@/lib/safe-content';
 import { requestJson } from '@/lib/network-json';
+import { downloadCvDocx, downloadCvEuropass, type CvExportModel } from '@/lib/cv-docx-export';
 
 interface Experience {
   id: string;
@@ -80,7 +80,7 @@ export function CVSection() {
   useEffect(() => {
     const data = readStoredCV(getLocalStorageItem('manos-abiertas-cv'));
     if (data) {
-         
+
         if (data.template) {
           const tpl = CV_TEMPLATES.find((t) => t.id === data.template);
           if (tpl) setTemplate(tpl);
@@ -96,7 +96,7 @@ export function CVSection() {
         if (data.skills?.length) setSkills(data.skills);
         if (data.languages?.length) setLanguages(data.languages);
         if (data.savedAt) setSavedAt(new Date(data.savedAt));
-         
+
     }
   }, []);
 
@@ -158,7 +158,7 @@ export function CVSection() {
         );
         toast.success('Descripción mejorada con IA ✨');
       }
-    } catch (e) {
+    } catch {
       toast.error('No se pudo generar. Inténtalo de nuevo.');
     } finally {
       setAiLoading(null);
@@ -606,12 +606,41 @@ export function CVSection() {
                 {t.print}
               </Button>
               <Button
-                onClick={() => hasContent ? toast.success('Usa «Imprimir» → «Guardar como PDF»') : toast.error('Rellena tu CV primero')}
+                onClick={() => {
+                  if (!hasContent) { toast.error('Rellena tu CV primero'); return; }
+                  const model: CvExportModel = {
+                    fullName, profession, email, phone, address, summary,
+                    experiences: experiences.filter((e) => e.position || e.company),
+                    education: education.filter((e) => e.title || e.institution),
+                    skills, languages,
+                  };
+                  downloadCvDocx(model);
+                  toast.success('CV descargado como Word (.docx)');
+                }}
                 disabled={!hasContent}
                 className="flex-1 gap-1.5"
               >
                 <Download className="h-4 w-4" />
-                {t.download}
+                Word (.docx)
+              </Button>
+              <Button
+                onClick={() => {
+                  if (!hasContent) { toast.error('Rellena tu CV primero'); return; }
+                  const model: CvExportModel = {
+                    fullName, profession, email, phone, address, summary,
+                    experiences: experiences.filter((e) => e.position || e.company),
+                    education: education.filter((e) => e.title || e.institution),
+                    skills, languages,
+                  };
+                  downloadCvEuropass(model);
+                  toast.success('CV descargado en formato Europass');
+                }}
+                disabled={!hasContent}
+                variant="outline"
+                className="flex-1 gap-1.5"
+              >
+                <Download className="h-4 w-4" />
+                Europass (.txt)
               </Button>
             </div>
           </div>

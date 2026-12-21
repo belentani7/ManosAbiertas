@@ -1,8 +1,7 @@
 'use client';
 
-import { ToolDefinition, ToolCall, ProviderMessage } from './ai-provider';
+import { ToolCall } from './ai-provider';
 import { functionRegistry } from './function-calling';
-import { ragEngine } from './rag-engine';
 
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant' | 'tool';
@@ -13,20 +12,20 @@ export interface ChatMessage {
 }
 
 export interface ChatRequest {
-  messages: any[];
+  messages: ChatMessage[];
   model?: string;
   maxTokens?: number;
   temperature?: number;
   topP?: number;
-  tools?: any[];
+  tools?: ToolCall[];
   toolChoice?: 'auto' | 'none' | 'required' | { type: 'function'; function: { name: string } };
   stream?: boolean;
   systemPrompt?: string;
-  context?: Partial<any>;
+  context?: Record<string, unknown>;
 }
 
 export interface ChatResponse {
-  message: any;
+  message: ChatMessage;
   provider: string;
   model: string;
   usage?: { promptTokens: number; completionTokens: number; totalTokens: number };
@@ -45,7 +44,7 @@ export interface AgentConfig {
   model: string;
   systemPrompt?: string;
   personality: {
-    tone: 'empathetic' | 'professional' | 'patient' | 'enthusiastic' | 'authoritative';
+    tone: 'empathetic' | 'professional' | 'patient' | 'enthusiastic' | 'authoritative' | 'helpful';
     expertise: string[];
     language: string;
   };
@@ -64,25 +63,25 @@ export interface AgentConfig {
 
 export interface Agent {
   id: string;
-  config: any;
-  chat(request: any): Promise<any>;
-  streamChat(request: any): AsyncGenerator<any, void, unknown>;
+  config: AgentConfig;
+  chat(request: ChatRequest): Promise<ChatResponse>;
+  streamChat(request: ChatRequest): AsyncGenerator<{ text: string; toolCalls?: ToolCall[]; finishReason?: string; done: boolean }, void, unknown>;
 }
 
 interface AgentState {
   id: string;
-  config: any;
-  memory: Map<string, any>;
-  conversationHistory: any[];
+  config: AgentConfig;
+  memory: Map<string, unknown>;
+  conversationHistory: ChatMessage[];
   lastActive: number;
 }
 
 class AgentRegistry {
-  private agents: Map<string, any> = new Map();
+  private agents: Map<string, { config: AgentConfig; state: AgentState }> = new Map();
   private defaultAgent: string | null = null;
 
-  register(config: any): any {
-    const state = {
+  register(config: AgentConfig): Agent {
+    const state: AgentState = {
       id: config.id,
       config,
       memory: new Map(),
@@ -94,38 +93,26 @@ class AgentRegistry {
     return this.createAgentProxy(config.id);
   }
 
-  private createAgentProxy(agentId: string): any {
+  private createAgentProxy(agentId: string): Agent {
     const agentData = this.agents.get(agentId);
     if (!agentData) throw new Error(`Agent not found: ${agentId}`);
     const config = agentData.config;
-    const state = agentData.state;
-
     return {
       id: agentId,
       config,
-      chat: (request: any) => this.chatWithAgent(agentId, request),
-      streamChat: (request: any) => this.streamChatWithAgent(agentId, request)
+      chat: (request: ChatRequest) => this.chatWithAgent(agentId, request),
+      streamChat: (request: ChatRequest) => this.streamChatWithAgent(agentId, request)
     };
   }
 
-  private async chatWithAgent(agentId: string, request: any): Promise<any> {
+  private async chatWithAgent(agentId: string, request: ChatRequest): Promise<ChatResponse> {
     const agentData = this.agents.get(agentId);
     if (!agentData) throw new Error(`Agent not found: ${agentId}`);
 
     const config = agentData.config;
     const state = agentData.state;
 
-    const { functionRegistry } = await import('./function-calling');
-    const { aiRegistry, getApiKey } = await import('./ai-provider');
-
-    const context = { locale: request.context?.locale || config.personality.language };
-
     const systemPrompt = this.buildSystemPrompt(config);
-
-    const messages = [
-      { role: 'system' as const, content: systemPrompt },
-      ...request.messages.slice(-10)
-    ];
 
     const availableTools = this.getAvailableTools(config.tools);
 
@@ -147,8 +134,8 @@ class AgentRegistry {
         toolChoice: 'auto'
       });
 
-      const assistantMessage = response.message;
-      currentMessages.push(assistantMessage);
+      const assistantMessage = response.message as ChatMessage;
+      currentMessages.push(assistantMessage as ChatMessage);
 
       if (assistantMessage.tool_calls && assistantMessage.tool_calls.length > 0) {
         for (const toolCall of assistantMessage.tool_calls) {
@@ -165,7 +152,7 @@ class AgentRegistry {
 
       state.lastActive = Date.now();
       state.conversationHistory.push(
-        { role: 'user', content: request.messages.at(-1)?.content },
+        { role: 'user' as const, content: request.messages.at(-1)?.content ?? '' },
         { role: 'assistant', content: assistantMessage.content }
       );
 
@@ -182,13 +169,12 @@ class AgentRegistry {
     throw new Error('Max iterations reached');
   }
 
-  private async *streamChatWithAgent(agentId: string, request: any): AsyncGenerator<any, void, unknown> {
+  private async *streamChatWithAgent(agentId: string, request: ChatRequest): AsyncGenerator<{ text: string; toolCalls?: ToolCall[]; finishReason?: string; done: boolean }, void, unknown> {
     const agentData = this.agents.get(agentId);
     if (!agentData) throw new Error(`Agent not found: ${agentId}`);
 
     const config = agentData.config;
-    const { aiRegistry, getApiKey } = await import('./ai-provider');
-    const { functionRegistry } = await import('./function-calling');
+    const { getApiKey } = await import('./ai-provider');
 
     const systemPrompt = this.buildSystemPrompt(config);
 
@@ -197,21 +183,23 @@ class AgentRegistry {
       ...request.messages.slice(-10)
     ];
 
-    const availableTools = this.getAvailableTools(request.tools || agentData.config.tools);
+    const availableTools = request.tools
+      ? request.tools.map((t) => ({ type: 'function' as const, function: t.function }))
+      : this.getAvailableTools(agentData.config.tools);
 
     const registry = (await import('./ai-provider')).aiRegistry;
     const modelConfig = registry.getModel(request.model || config.model);
 
     if (!modelConfig) throw new Error('Model not found');
 
-    const body: any = {
+    const body = {
       model: modelConfig.model,
       messages,
       max_completion_tokens: Math.min(request.maxTokens || 900, modelConfig.maxTokens),
       temperature: request.temperature ?? 0.7,
       top_p: request.topP ?? 0.95,
       stream: true
-    };
+    } as { model: string; messages: ChatMessage[]; max_completion_tokens: number; temperature: number; top_p: number; stream: boolean; tools?: unknown; tool_choice?: string };
 
     if (availableTools.length > 0) {
       body.tools = availableTools;
@@ -233,7 +221,6 @@ class AgentRegistry {
     const reader = response.body?.getReader();
     if (!reader) throw new Error('No response body');
 
-    const decoder = new TextDecoder();
     let buffer = '';
 
     try {
@@ -258,7 +245,7 @@ class AgentRegistry {
             const delta = parsed.choices?.[0]?.delta;
             if (!delta) continue;
 
-            const chunk: any = {
+            const chunk = {
               text: delta.content || '',
               toolCalls: delta.tool_calls,
               finishReason: parsed.choices?.[0]?.finish_reason,
@@ -271,8 +258,8 @@ class AgentRegistry {
               return;
             }
           } catch {
-              // Ignore parse errors in stream
-            }
+            // Ignore parse errors in stream
+          }
         }
       }
     } finally {
@@ -280,8 +267,7 @@ class AgentRegistry {
     }
   }
 
-  private buildSystemPrompt(config: any): string {
-    const tools = config.tools.join(', ');
+  private buildSystemPrompt(config: AgentConfig): string {
     const capabilities: string[] = [];
     if (config.capabilities.rag) capabilities.push('RAG search');
     if (config.capabilities.tools) capabilities.push('Tool calling');
@@ -299,7 +285,7 @@ PERSONALIDAD:
 - Idioma: ${config.personality.language}
 
 OBJETIVOS:
-${config.goals.map(g => `- ${g}`).join('\n')}
+${config.goals.map((g: string) => `- ${g}`).join('\n')}
 
 CAPACIDADES:
 ${capabilities.join(', ')}
@@ -321,7 +307,7 @@ INSTRUCCIONES:
 ${config.systemPrompt || ''}`;
   }
 
-  private getAvailableTools(toolNames: string[]): any[] {
+  private getAvailableTools(toolNames: string[]): { type: string; function: unknown }[] {
     const functionTools = functionRegistry.getAllDefinitions()
       .filter((def) => toolNames.includes(def.name))
       .map((def) => ({
@@ -332,26 +318,26 @@ ${config.systemPrompt || ''}`;
   }
 
   private async callModel(options: {
-    messages: any[];
+    messages: ChatMessage[];
     model?: string;
     maxTokens?: number;
     temperature?: number;
     topP?: number;
-    tools?: any[];
-    toolChoice?: any;
+    tools?: { type: string; function: unknown }[];
+    toolChoice?: 'auto' | 'none' | 'required' | { type: 'function'; function: { name: string } };
   }) {
     const { aiRegistry, getApiKey } = await import('./ai-provider');
     const modelConfig = aiRegistry.getModel(options.model || 'qwen3.8-max');
     if (!modelConfig) throw new Error(`Model not found`);
 
-    const body: any = {
+    const body = {
       model: modelConfig.model,
       messages: options.messages,
       max_completion_tokens: Math.min(options.maxTokens || 900, modelConfig.maxTokens),
       temperature: options.temperature ?? 0.7,
       top_p: options.topP ?? 0.95,
       stream: false
-    };
+    } as { model: string; messages: ChatMessage[]; max_completion_tokens: number; temperature: number; top_p: number; stream: boolean; tools?: unknown; tool_choice?: string | { type: string; function: { name: string } } };
 
     if (options.tools && options.tools.length > 0) {
       body.tools = options.tools;
@@ -393,7 +379,7 @@ ${config.systemPrompt || ''}`;
     };
   }
 
-  private async executeToolCall(toolCall: any, options?: { locale?: string }): Promise<any> {
+  private async executeToolCall(toolCall: { id: string; function: { name: string; arguments: string } }, options?: { locale?: string }): Promise<{ success: boolean; result?: unknown; metadata?: Record<string, unknown>; error?: string }> {
     try {
       const result = await functionRegistry.execute(
         toolCall.function.name,
@@ -406,21 +392,21 @@ ${config.systemPrompt || ''}`;
     }
   }
 
-  getAgent(id: string): any {
+  getAgent(id: string): Agent | undefined {
     const agentData = this.agents.get(id);
     if (!agentData) return undefined;
     return this.createAgentProxy(id);
   }
 
-  getAllAgents(): any[] {
-    return Array.from(this.agents.values()).map((a: any) => a.config);
+  getAllAgents(): AgentConfig[] {
+    return Array.from(this.agents.values()).map((a) => a.config);
   }
 
   setDefaultAgent(id: string): void {
     if (this.agents.has(id)) this.defaultAgent = id;
   }
 
-  getDefaultAgent(): any {
+  getDefaultAgent(): Agent | undefined {
     return this.defaultAgent ? this.getAgent(this.defaultAgent!) : undefined;
   }
 
@@ -432,7 +418,7 @@ ${config.systemPrompt || ''}`;
 
 const agentRegistry = new AgentRegistry();
 
-const PREDEFINED_AGENTS = {
+const PREDEFINED_AGENTS: Record<string, AgentConfig> = {
   'legal-guide': {
     id: 'legal-guide',
     name: 'Guía Legal',
@@ -646,19 +632,19 @@ const PREDEFINED_AGENTS = {
   }
 };
 
-for (const [id, config] of Object.entries(PREDEFINED_AGENTS)) {
+for (const [, config] of Object.entries(PREDEFINED_AGENTS)) {
   agentRegistry.register(config);
 }
 
-export function createAgent(config: any): any {
+export function createAgent(config: AgentConfig): Agent {
   return agentRegistry.register(config);
 }
 
-export function getAgent(id: string): any {
+export function getAgent(id: string): Agent | undefined {
   return agentRegistry.getAgent(id);
 }
 
-export function getAllAgents(): any[] {
+export function getAllAgents(): AgentConfig[] {
   return agentRegistry.getAllAgents();
 }
 
@@ -666,7 +652,7 @@ export function setDefaultAgent(id: string): void {
   agentRegistry.setDefaultAgent(id);
 }
 
-export function getDefaultAgent(): any {
+export function getDefaultAgent(): Agent | undefined {
   return agentRegistry.getDefaultAgent();
 }
 
@@ -674,7 +660,7 @@ export function removeAgent(id: string): boolean {
   return agentRegistry.removeAgent(id);
 }
 
-export function createAgentConfig(overrides: any = {}): any {
+export function createAgentConfig(overrides: Partial<AgentConfig> = {}): AgentConfig {
   return {
     id: overrides.id || `agent-${Date.now()}`,
     name: overrides.name || 'Assistant',

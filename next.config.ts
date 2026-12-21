@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
   }),
   /* config options here */
   reactStrictMode: true,
+  // 8 CPUs con 16 GB agotan la zona V8 al prerenderizar ~874 páginas
+  // ("Zone Allocation failed"). Dos workers mantienen el build reproducible en
+  // esta máquina y siguen siendo suficientes en Vercel (2 cores).
+  experimental: { cpus: 2 },
   typescript: {
     // ignoreBuildErrors was previously `true`, which hides type errors and can ship
     // runtime bugs. Kept `false` to enforce type safety; fix any reported TS errors
@@ -63,7 +67,11 @@ const nextConfig: NextConfig = {
           },
           {
             key: "X-DNS-Prefetch-Control",
-            value: "on",
+            value: "off",
+          },
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=31536000",
           },
           {
             key: "Permissions-Policy",
@@ -74,6 +82,8 @@ const nextConfig: NextConfig = {
       {
         source: "/api",
         headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+          { key: "Pragma", value: "no-cache" },
           { key: "Content-Security-Policy", value: "default-src 'none'; base-uri 'none'; frame-ancestors 'none'" },
           { key: "Referrer-Policy", value: "no-referrer" },
         ],
@@ -81,6 +91,8 @@ const nextConfig: NextConfig = {
       {
         source: "/api/:path*",
         headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+          { key: "Pragma", value: "no-cache" },
           { key: "Content-Security-Policy", value: "default-src 'none'; base-uri 'none'; frame-ancestors 'none'" },
           { key: "Referrer-Policy", value: "no-referrer" },
         ],

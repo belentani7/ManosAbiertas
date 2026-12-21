@@ -41,6 +41,7 @@ export function useSpeechRecognition(language: string): UseSpeechRecognitionRetu
   const recRef = useRef<RecognitionLike | null>(null);
 
   useEffect(() => {
+    recRef.current = null;
     if (!supported) return;
     const SR = getConstructor();
     if (!SR) return;
@@ -73,6 +74,10 @@ export function useSpeechRecognition(language: string): UseSpeechRecognitionRetu
 
     recRef.current = rec;
     return () => {
+      if (recRef.current === rec) recRef.current = null;
+      rec.onresult = null;
+      rec.onerror = null;
+      rec.onend = null;
       try {
         rec.stop();
       } catch { /* ignore */ }
@@ -81,7 +86,7 @@ export function useSpeechRecognition(language: string): UseSpeechRecognitionRetu
 
   const start = useCallback(() => {
     const rec = recRef.current;
-    if (!rec || listening) return;
+    if (!supported || !rec || listening) return;
     setError(null);
     setTranscript('');
     setListening(true);
@@ -90,7 +95,7 @@ export function useSpeechRecognition(language: string): UseSpeechRecognitionRetu
     } catch {
       setListening(false);
     }
-  }, [listening]);
+  }, [listening, supported]);
 
   const stop = useCallback(() => {
     const rec = recRef.current;

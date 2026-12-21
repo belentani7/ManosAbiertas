@@ -19,6 +19,7 @@ interface UseSpeechReturn {
   paused: boolean;
   supported: boolean;
   error: string | null;
+  pending: boolean;
 }
 
 /**
@@ -28,6 +29,7 @@ interface UseSpeechReturn {
 export function useSpeech(): UseSpeechReturn {
   const [speaking, setSpeaking] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [supported] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -40,8 +42,11 @@ export function useSpeech(): UseSpeechReturn {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
 
     // Stop any current speech and invalidate a request still waiting for voices.
-    window.speechSynthesis.cancel();
     const requestId = ++requestRef.current;
+    window.speechSynthesis.cancel();
+    setSpeaking(false);
+    setPaused(false);
+    setPending(false);
     setError(null);
 
     // Strip markdown for cleaner speech
@@ -55,10 +60,12 @@ export function useSpeech(): UseSpeechReturn {
     if (!cleanText) return;
 
     const locale = options?.lang || 'es-ES';
+    setPending(true);
     void waitForSpeechVoice(window.speechSynthesis, locale)
       .then((voice) => {
         if (requestId !== requestRef.current) return;
         if (!voice) {
+          setPending(false);
           setError('No hay una voz de ' + locale + ' disponible. Instálala en el dispositivo; no usaremos otra lengua o región.');
           setSpeaking(false);
           return;
@@ -72,17 +79,20 @@ export function useSpeech(): UseSpeechReturn {
 
         utterance.onstart = () => {
           if (requestId !== requestRef.current) return;
+          setPending(false);
           setSpeaking(true);
           setPaused(false);
         };
         utterance.onend = () => {
           if (requestId !== requestRef.current) return;
+          setPending(false);
           setSpeaking(false);
           setPaused(false);
         };
         utterance.onerror = () => {
           if (requestId !== requestRef.current) return;
           setError('No se pudo reproducir la voz seleccionada. Puedes seguir leyendo.');
+          setPending(false);
           setSpeaking(false);
           setPaused(false);
         };
@@ -93,6 +103,7 @@ export function useSpeech(): UseSpeechReturn {
       })
       .catch(() => {
         if (requestId !== requestRef.current) return;
+        setPending(false);
         setError('No se pudo preparar la voz seleccionada. Puedes seguir leyendo.');
         setSpeaking(false);
         setPaused(false);
@@ -103,6 +114,8 @@ export function useSpeech(): UseSpeechReturn {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     requestRef.current += 1;
     window.speechSynthesis.cancel();
+    setPending(false);
+    setError(null);
     setSpeaking(false);
     setPaused(false);
   }, []);
@@ -119,5 +132,5 @@ export function useSpeech(): UseSpeechReturn {
     setPaused(false);
   }, []);
 
-  return { speak, stop, pause, resume, speaking, paused, supported, error };
+  return { speak, stop, pause, resume, speaking, paused, supported, error, pending };
 }

@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Menu, X, Heart, Sparkles, FileText, BookOpen, Database, Shield, Phone, Home as HomeIcon, Moon, Sun, Wrench, Calendar, GraduationCap, Users, CreditCard, BarChart2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { useAppStore, type SectionId } from '@/stores/app-store';
 import { useTheme } from 'next-themes';
 import { LanguageSelector } from './language-selector';
@@ -128,6 +127,7 @@ export function NavBar() {
                 </button>
               );
             })}
+            <a className="text-xs font-semibold text-primary hover:underline px-2" href="/itinerarios/cursos-completos.html">Biblioteca de cursos ↗</a>
           </nav>
 
           {/* Right controls */}
@@ -160,7 +160,6 @@ export function NavBar() {
           >
             <nav className="container mx-auto max-w-7xl px-4 py-3 grid grid-cols-2 gap-1.5">
               {NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
                 const active = activeSection === item.id;
                 return (
                   <button
@@ -182,6 +181,7 @@ export function NavBar() {
                   </button>
                 );
               })}
+              <a href="/itinerarios/cursos-completos.html" className="flex min-h-11 items-center rounded-lg px-3 py-3 text-sm font-semibold text-primary">Biblioteca de cursos ↗</a>
             </nav>
           </motion.div>
         )}

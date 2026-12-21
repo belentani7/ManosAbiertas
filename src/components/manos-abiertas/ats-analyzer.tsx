@@ -34,7 +34,7 @@ export function ATSAnalyzer({ remoteAIConsent }: { remoteAIConsent: boolean }) {
   // Detect if the CV builder has saved data
   useEffect(() => {
     const data = readStoredCV(getLocalStorageItem(STORAGE_KEY));
-     
+
     setHasCV(Boolean(data && (data.fullName || data.profession || data.summary || data.skills.length)));
   }, []);
 
@@ -48,7 +48,7 @@ export function ATSAnalyzer({ remoteAIConsent }: { remoteAIConsent: boolean }) {
     try {
       const cvData = readStoredCV(getLocalStorageItem(STORAGE_KEY));
 
-      const data: unknown = await requestJson('/api/cv/ats', {
+      const data: Record<string, unknown> = await requestJson('/api/cv/ats', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(withRemoteAIConsent({
@@ -70,7 +70,7 @@ export function ATSAnalyzer({ remoteAIConsent }: { remoteAIConsent: boolean }) {
       }
       setResult(analysis);
       toast.success('Análisis ATS completado ✨');
-    } catch (e) {
+    } catch {
       toast.error('No se pudo analizar. Inténtalo de nuevo.');
     } finally {
       setLoading(false);

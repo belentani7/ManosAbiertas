@@ -7,7 +7,7 @@ const HTML_ENTITIES: Record<string, string> = {
 };
 
 export function escapeHtml(value: unknown) {
-  return String(value ?? '').replace(/[&<>"']/g, (character) => HTML_ENTITIES[character]);
+  return String(value ?? '').replace(/[&<>"']/g, (character) => HTML_ENTITIES[character as keyof typeof HTML_ENTITIES]);
 }
 
 export function safeHttpUrl(value: unknown) {

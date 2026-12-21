@@ -1,9 +1,9 @@
 {
-  "name": "Campus ManosAbiertas",
-  "short_name": "ManosAbiertas",
-  "start_url": "./",
+  "name": "Manos Abiertas Campus",
+  "short_name": "Manos Abiertas",
+  "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0c1018",
-  "theme_color": "#0c1018",
-  "icons": []
+  "theme_color": "#102d27",
+  "background_color": "#102d27",
+  "lang": "es"
 }

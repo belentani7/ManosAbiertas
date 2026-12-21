@@ -1,29 +1,11 @@
-# Contributor Covenant Code of Conduct
+# Código de conducta
 
-## Our Pledge
+Esperamos que todas las personas participantes mantengan un entorno profesional,
+respetuoso, inclusivo y libre de acoso.
 
-We pledge to make participation in our project a harassment-free experience for everyone.
+No se toleran ataques personales, discriminación, amenazas, publicación de datos
+privados ni conductas que impidan la colaboración. Las personas mantenedoras pueden
+retirar contenido o contribuciones que incumplan estas normas.
 
-## Our Standards
-
-Positive behavior includes:
-- Using welcoming and inclusive language
-- Being respectful of differing viewpoints
-- Gracefully accepting constructive criticism
-- Focusing on what is best for the community
-
-Unacceptable behavior includes:
-- Harassment, trolling, or insulting comments
-- Publishing private information without consent
-- Sexual content or advances
-- Any conduct inappropriate in a professional setting
-
-## Enforcement
-
-Instances of abusive behavior may be reported to **conduct@belentani.com**.
-
-All complaints will be reviewed and investigated promptly and fairly.
-
-## Attribution
-
-This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org/), version 2.1.
+Para comunicar un incidente, utiliza un canal privado del repositorio y no abras un
+issue público con información sensible.
