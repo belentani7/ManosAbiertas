@@ -3,32 +3,37 @@
  * GitHub Pages continues using campus/ directly. No duplicate curriculum source
  * is committed: public/campus/ is produced at build time.
  */
-import { cpSync, existsSync, mkdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { publishCurriculumHtml } from './generate-curriculum-html.mjs';
 
 export const CAMPUS_FILES = Object.freeze([
   'index.html', 'favicon.svg', 'tokens.css', 'app.js', 'course-core.mjs',
-  'course-viewer.mjs', 'sw.js', 'manifest.webmanifest', 'belentani-edu-terminal.js',
+  'course-viewer.mjs', 'sw.js', 'manifest.webmanifest',
 ]);
-export const CAMPUS_DIRECTORIES = Object.freeze(['cursos', 'voces', 'escudo']);
+export const CAMPUS_DIRECTORIES = Object.freeze(['cursos', 'voces']);
 
 export const INSTITUTIONAL_FILES = Object.freeze([
-  'index.html', 'orientacion.html', 'programas.html', 'guia-web.html',
-  'assets/online-guide.css', 'assets/online-guide.js',
+  'index.html', 'orientacion.html', 'programas.html',
   'taller-documentos.html', 'taller-criterio-ia.html', 'taller-puente-pt-es.html',
   'empleo.html', 'recursos.html', 'proyecto.html',
-  'idiomas.html', 'ofimatica.html', 'inteligencia-artificial.html',
   'assets/brand.css', 'assets/workshops.css', 'assets/workshops.js',
   'assets/site.js', 'assets/manos-symbol.svg', 'assets/plantilla-cv.txt',
-  'assets/a11y.css', 'assets/favicon.svg', 'assets/belentani-edu-terminal.js', 'brand/og-image.svg',
+  'assets/a11y.css', 'assets/favicon.svg', 'brand/og-image.svg',
 ]);
 
 export function publishInstitutional(root = resolve(dirname(fileURLToPath(import.meta.url)), '..')) {
   for (const file of INSTITUTIONAL_FILES) {
     const from = join(root, file);
     if (!existsSync(from)) throw Error('Missing institutional source: ' + file);
+    // Never publish an unrelated artistic landing over the institutional home.
+    if (file === 'index.html') {
+      const html = readFileSync(from, 'utf8');
+      if (!/<title>\s*Manos Abiertas\b/i.test(html) || /<title>[^<]*JUDAS ERA/i.test(html)) {
+        throw new Error('Institutional home identity mismatch: refusing to overwrite public/index.html');
+      }
+    }
     const target = join(root, 'public', file);
     mkdirSync(dirname(target), { recursive: true });
     cpSync(from, target, { force: true });
