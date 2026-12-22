@@ -10,17 +10,19 @@ import { publishCurriculumHtml } from './generate-curriculum-html.mjs';
 
 export const CAMPUS_FILES = Object.freeze([
   'index.html', 'favicon.svg', 'tokens.css', 'app.js', 'course-core.mjs',
-  'course-viewer.mjs', 'sw.js', 'manifest.webmanifest',
+  'course-viewer.mjs', 'sw.js', 'manifest.webmanifest', 'belentani-edu-terminal.js',
 ]);
-export const CAMPUS_DIRECTORIES = Object.freeze(['cursos', 'voces']);
+export const CAMPUS_DIRECTORIES = Object.freeze(['cursos', 'voces', 'escudo']);
 
 export const INSTITUTIONAL_FILES = Object.freeze([
-  'index.html', 'orientacion.html', 'programas.html',
+  'index.html', 'orientacion.html', 'programas.html', 'guia-web.html',
+  'assets/online-guide.css', 'assets/online-guide.js',
   'taller-documentos.html', 'taller-criterio-ia.html', 'taller-puente-pt-es.html',
   'empleo.html', 'recursos.html', 'proyecto.html',
+  'idiomas.html', 'ofimatica.html', 'inteligencia-artificial.html',
   'assets/brand.css', 'assets/workshops.css', 'assets/workshops.js',
   'assets/site.js', 'assets/manos-symbol.svg', 'assets/plantilla-cv.txt',
-  'assets/a11y.css', 'assets/favicon.svg', 'brand/og-image.svg',
+  'assets/a11y.css', 'assets/favicon.svg', 'assets/belentani-edu-terminal.js', 'brand/og-image.svg',
 ]);
 
 export function publishInstitutional(root = resolve(dirname(fileURLToPath(import.meta.url)), '..')) {
