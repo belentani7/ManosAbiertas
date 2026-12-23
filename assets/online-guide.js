@@ -13,8 +13,15 @@ const modules=[
 ];
 const byId=id=>document.getElementById(id);
 const idioma=byId("idioma"),search=byId("busqueda"),host=byId("catalogo"),status=byId("estado");
-function src(dir,level){const n=String(level).padStart(2,"0");return "./curriculum-html/"+dir+"/nivel-"+n+"/nivel-"+n+"-"+idioma.value+".html";}
-function refreshLinks(){for(const a of host.querySelectorAll("a[data-dir]"))a.href=src(a.dataset.dir,Number(a.dataset.level));}
+const links = [];
+function refreshLinks() {
+  const language = new Map([
+    ["ES", "ES"], ["CA", "CA"], ["PT", "PT"], ["EN", "EN"],
+  ]).get(idioma.value) ?? "ES";
+  for (const { anchor, base } of links) {
+    anchor.href = base + language + ".html";
+  }
+}
 function filter(){const q=String(search.value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();let visible=0;
 for(const x of host.querySelectorAll(".module")){const target=String(x.dataset.search).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();x.hidden=!!q&&!target.includes(q);if(!x.hidden)visible++;}
 status.textContent=visible+" de "+modules.length+" módulos visibles";
@@ -24,8 +31,18 @@ const section=document.createElement("details");section.className="module";secti
 const summary=document.createElement("summary");summary.textContent=title+" · 26 niveles";section.append(summary);
 const p=document.createElement("p");p.textContent=description;section.append(p);
 const grid=document.createElement("div");grid.className="levels";
-for(let level=0;level<26;level++){const a=document.createElement("a");a.dataset.dir=dir;a.dataset.level=String(level);a.textContent=String(level).padStart(2,"0");a.href=src(dir,level);a.setAttribute("aria-label",title+", nivel "+level);grid.append(a);}
+for (let level = 0; level < 26; level++) {
+  const anchor = document.createElement("a");
+  const number = String(level).padStart(2, "0");
+  const base = "./curriculum-html/" + dir + "/nivel-" + number + "/nivel-" + number + "-";
+  links.push({ anchor, base });
+  anchor.textContent = number;
+  anchor.setAttribute("aria-label", title + ", nivel " + level);
+  grid.append(anchor);
+}
 section.append(grid);host.append(section);
 }
-idioma.addEventListener("change",refreshLinks);search.addEventListener("input",filter);filter();
+idioma.addEventListener("change",refreshLinks);search.addEventListener("input",filter);
+refreshLinks();
+filter();
 })();
