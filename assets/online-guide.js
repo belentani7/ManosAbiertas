@@ -31,7 +31,7 @@ const section=document.createElement("details");section.className="module";secti
 const summary=document.createElement("summary");summary.textContent=title+" · 26 niveles";section.append(summary);
 const p=document.createElement("p");p.textContent=description;section.append(p);
 const grid=document.createElement("div");grid.className="levels";
-for (let level = 0; level < 26; level++) {
+for (let level = 0; level<26; level++) {
   const anchor = document.createElement("a");
   const number = String(level).padStart(2, "0");
   const base = "./curriculum-html/" + dir + "/nivel-" + number + "/nivel-" + number + "-";

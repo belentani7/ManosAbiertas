@@ -21,7 +21,7 @@ test("the guide links all 832 lessons using only supported language codes", () =
       return node;
     },
   };
-  const root = new URL("../", import.meta.url);
+  const root = new URL("../../", import.meta.url);
   runInNewContext(readFileSync(new URL("assets/online-guide.js", root), "utf8"), { document });
   assert.equal(anchors.length, 208);
   const initial = anchors.map(a => a.href);
