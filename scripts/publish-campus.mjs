@@ -15,7 +15,7 @@ export const CAMPUS_FILES = Object.freeze([
 export const CAMPUS_DIRECTORIES = Object.freeze(['cursos', 'voces', 'escudo']);
 
 export const INSTITUTIONAL_FILES = Object.freeze([
-  'index.html', 'orientacion.html', 'programas.html', 'guia-web.html',
+  'index.html', 'orientacion.html', 'programas.html', 'guia-web.html', 'ai-lab.html',
   'assets/online-guide.css', 'assets/online-guide.js',
   'taller-documentos.html', 'taller-criterio-ia.html', 'taller-puente-pt-es.html',
   'empleo.html', 'recursos.html', 'proyecto.html',
