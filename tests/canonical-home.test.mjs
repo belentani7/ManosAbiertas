@@ -10,3 +10,14 @@ test("the root and published landing are the Manos Abiertas institution, not an 
  assert.match(html,/href="\.\/curriculum-html\/index\.html"/);
  assert.doesNotMatch(html,/href="\.\/public\/curriculum-html/);
 });
+
+test("the learning guide and AI lab are published with the home navigation", async () => {
+  const { INSTITUTIONAL_FILES } = await import("../scripts/publish-campus.mjs");
+  for (const file of ["guia-web.html", "ai-lab.html", "assets/online-guide.css", "assets/online-guide.js"]) {
+    assert.ok(INSTITUTIONAL_FILES.includes(file), file);
+    assert.equal(read("public/" + file), read(file), file);
+  }
+  for (const page of ["guia-web.html", "ai-lab.html"]) {
+    assert.ok(read("public/index.html").includes('href="./' + page + '"'));
+  }
+});
