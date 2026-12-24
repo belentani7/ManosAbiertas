@@ -149,5 +149,14 @@
   "engines": {
     "node": ">=22.0.0"
   },
-  "description": "MANOS ABIERTAS"
+  "description": "MANOS ABIERTAS",
+  "pnpm": {
+    "overrides": {
+      "deepmerge-ts": "^8.0.2",
+      "dompurify": "^3.5.0",
+      "effect": "^3.22.1",
+      "react": "^19.0.0",
+      "react-dom": "^19.0.0"
+    }
+  }
 }
