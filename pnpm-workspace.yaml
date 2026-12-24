@@ -1,17 +1,18 @@
 packages:
-  - '.'
+  - "."
 
 allowBuilds:
   '@parcel/watcher': true
   '@prisma/client': true
   '@prisma/engines': true
   '@swc/core': true
-  better-sqlite3: true
+  core-js: true
   esbuild: true
-  keytar: true
-  koffi: true
-  onnxruntime-node: true
   prisma: true
-  protobufjs: true
-  tls-client-node: true
-  unrs-resolver: true
+
+overrides:
+  deepmerge-ts: ^8.0.2
+  dompurify: ^3.5.0
+  effect: ^3.22.1
+  react: ^19.0.0
+  react-dom: ^19.0.0
