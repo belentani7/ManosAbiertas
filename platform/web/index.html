@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plataforma educativa</title>
+  <meta name="description" content="Plataforma educativa abierta: cursos, progreso, quizzes y certificados.">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="bar">
+    <a class="brand" href="#/">Academia</a>
+    <nav aria-label="Principal">
+      <a href="#/">Cursos</a>
+      <a href="#/panel">Mi panel</a>
+      <a href="#/certificados">Certificados</a>
+    </nav>
+    <div id="session" class="session"></div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <div id="toast" role="status" aria-live="polite" class="toast" hidden></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

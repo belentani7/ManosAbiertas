@@ -1,0 +1,442 @@
+{
+  "admin": {
+    "email": "admin@manosabiertas.org",
+    "password": "cambiar-esta-clave-admin",
+    "name": "Administración ManosAbiertas"
+  },
+  "courses": [
+    {
+      "slug": "office-esencial",
+      "title": "Office esencial: Word, Excel y correo",
+      "summary": "Ofimática práctica desde cero: documentos presentables en Word, hojas de cálculo útiles en Excel y correos que se entienden y se responden.",
+      "description": "Curso pensado para quien nunca ha usado Word o Excel de forma sistemática, o para quien los usa 'a su manera' y quiere aprender el método correcto. Cada lección termina con un ejercicio que puedes guardar en tu ordenador como parte de tu carpeta profesional.",
+      "level": "basico",
+      "language": "es",
+      "cover": "",
+      "translations": {
+        "pt": {
+          "title": "Office essencial: Word, Excel e email",
+          "summary": "Informática prática do zero: documentos apresentáveis no Word, folhas de cálculo úteis no Excel e emails que se entendem e se respondem."
+        },
+        "en": {
+          "title": "Essential Office: Word, Excel and email",
+          "summary": "Practical office skills from scratch: well-presented documents in Word, useful spreadsheets in Excel and emails that people understand and answer."
+        },
+        "ca": {
+          "title": "Office essencial: Word, Excel i correu",
+          "summary": "Informàtica pràctica des de zero: documents presentables al Word, fulls de càlcul útils a l'Excel i correus que s'entenen i es responen."
+        }
+      },
+      "modules": [
+        {
+          "title": "Módulo 1 · Word: documentos que se leen bien",
+          "lessons": [
+            {
+              "slug": "word-margenes-y-estilos",
+              "title": "Word 1 · Márgenes, estilos y guardar en PDF",
+              "duration_min": 18,
+              "content_md": "# Márgenes, estilos y guardar en PDF\n\nUn documento presentable no se maqueta línea a línea: se configura la página y se usan estilos. La ventaja es que si mañana cambias la letra o el tamaño de los títulos, todo el documento cambia de golpe y sigue siendo coherente.\n\n## Configurar la página antes de escribir\n1. Abre Word y crea un documento en blanco.\n2. Ve a la pestaña **Disposición** y pulsa **Márgenes > Normal** (unos 2,5 cm por los cuatro lados).\n3. En **Orientación** deja Vertical, salvo que vayas a imprimir una tabla muy ancha.\n4. En **Tamaño** elige **A4**. En España casi todo se imprime en A4, no en Carta.\n\n## Escribir con estilos, no con negritas\n- Escribe el título del documento y aplícale el estilo **Título 1** desde la pestaña Inicio.\n- Para cada apartado usa **Título 2**. Si simulas un título poniéndolo en negrita y grande, el índice automático y el panel de navegación no funcionarán.\n- El cuerpo del texto va siempre en el estilo **Normal**. Para cambiar la tipografía de todo el documento, edita el estilo Normal, nunca cada párrafo.\n- Para destacar una idea usa **negrita**. Las MAYÚSCULAS y el subrayado se leen peor y complican la lectura a personas con baja visión.\n\n## Guardar en PDF sin estropearlo\n1. Pulsa **Archivo > Guardar como** y elige tu carpeta de trabajo.\n2. Nombra el archivo con la fecha al principio: `2026-01-15 carta-ayuntamiento.docx`. Así se ordena solo.\n3. En **Tipo**, elige **PDF (*.pdf)** y guarda una copia.\n4. Si el PDF lo va a leer un lector de pantalla o lo exige una administración, entra en **Opciones** y marca **Etiquetas de estructura del documento**.\n5. Recuerda que un PDF no se edita cómodamente: conserva siempre el `.docx` original.\n\n## Revisión final antes de enviar\n- Activa **Vista > Diseño de impresión** y comprueba que ningún título queda solo al final de una página.\n- Pulsa **F7** para pasar la ortografía y la gramática.\n- Si vas a revisarlo con otra persona, activa **Revisar > Control de cambios** antes de que empiece a corregir.\n\n## Ejercicio\nCrea un documento de una página con un título, dos apartados y una lista de tres puntos. Aplica los estilos Título 1, Título 2 y Normal, y guárdalo como `.docx` y como `.pdf`. Si los dos archivos se ven iguales, lo has hecho bien."
+            },
+            {
+              "slug": "word-tablas-y-listas",
+              "title": "Word 2 · Tablas, listas y numeración automática",
+              "duration_min": 16,
+              "content_md": "# Tablas, listas y numeración automática\n\nDos recursos separan un documento aficionado de un documento profesional: las tablas que no se descolocan y las listas que se renumeran solas.\n\n## Insertar una tabla que se porte bien\n1. Pulsa **Insertar > Tabla** y elige 3 columnas y 5 filas (menos es más).\n2. Rellena la primera fila con los encabezados.\n3. Selecciona la primera fila y marca **Presentación > Repetir filas de encabezado**. Si la tabla salta de página, el encabezado se repite.\n4. En **Diseño de tabla**, elige un estilo con pocas líneas y bastante contraste. Las cuadrículas con todas las líneas visibles se leen mal.\n5. Selecciona toda la tabla y pulsa **Distribuir columnas** para que queden de ancho parecido.\n\n## Listas numeradas que se renumeran solas\n- Para una lista con orden (pasos, requisitos) usa **Inicio > Numeración**. No escribas los números a mano: si añades un paso en el medio, se descoloca todo.\n- Para una lista sin orden usa **Inicio > Viñetas**.\n- Si un paso contiene a su vez subpasos, pulsa **Tab** para bajar de nivel y **Shift+Tab** para volver.\n- Para reiniciar la numeración, pulsa el botón derecho sobre el número y elige **Reiniciar numeración**.\n\n## Separar bloques sin pulsar Enter tres veces\nNo uses líneas en blanco para separar secciones. Aplica **espaciado anterior y posterior** al párrafo (pestaña Inicio > Espaciado). El resultado es igual en todas las páginas y no se rompe al editar.\n\n## Poner el número de página\n1. Ve a **Insertar > Número de página > Final de página > Número sin formato**.\n2. Si la primera página es una portada y no quieres número, marca **Primera página diferente** en la pestaña Diseño.\n\n## Ejercicio\nHaz una tabla de tres columnas («Documento», «Dónde se pide», «Plazo») con tres filas de contenido, con encabezado repetido y una lista numerada de pasos debajo. Exporta a PDF y comprueba que si la tabla ocupa dos páginas el encabezado aparece en las dos."
+            }
+          ]
+        },
+        {
+          "title": "Módulo 2 · Excel: hojas que sirven",
+          "lessons": [
+            {
+              "slug": "excel-formulas-basicas",
+              "title": "Excel 1 · Celdas, fórmulas y referencias",
+              "duration_min": 20,
+              "content_md": "# Celdas, fórmulas y referencias\n\nExcel no es una libreta: es una calculadora que recalcula sola. Todo lo que escribas con una fórmula se actualizará cuando cambien los datos.\n\n## Tu primera hoja de gastos\n1. En la fila 1 escribe los encabezados: **Concepto** (A1), **Importe** (B1), **Pagado** (C1).\n2. Rellena A2:A6 con cinco conceptos (alquiler, luz, agua, móvil, transporte).\n3. Escribe los importes en B2:B6, solo números, sin la palabra «euros» ni el símbolo €. El formato se pone después.\n4. En **B7** escribe `=SUMA(B2:B6)` y pulsa Enter.\n\n## Formato de número para que se entienda\nSelecciona B2:B7 y pulsa **Inicio > Formato de número > Moneda** o **Contabilidad**. El símbolo € sale solo y los importes quedan alineados.\n\n## Tres funciones que cubren casi todo\n- `=SUMA(B2:B6)` suma un rango.\n- `=PROMEDIO(B2:B6)` calcula la media.\n- `=SI(C2=\"Sí\";\"Pagado\";\"Pendiente\")` decide según una condición. En versiones con coma decimal, si tu Excel usa punto y coma como separador, escribe la fórmula exactamente así.\n\n## Referencias relativas y absolutas\nCuando copias una fórmula hacia abajo, las referencias se desplazan: `B2` se convierte en `B3`. Si necesitas que una celda no se mueva nunca (por ejemplo un tipo de cambio en D1), escríbela con dólares: `=$D$1`. La tecla **F4** añade los dólares sobre la referencia seleccionada.\n\n## Errores habituales y cómo se leen\n- `#####`: la columna es demasiado estrecha. Doble clic en el borde del encabezado.\n- `#¡DIV/0!`: estás dividiendo entre una celda vacía o con cero.\n- `#¿NOMBRE?`: has escrito mal el nombre de la función o has usado una celda inexistente.\n- Si ves texto en vez de un resultado, la celda está en formato Texto: cámbialo a General y vuelve a entrar en la fórmula.\n\n## Ejercicio\nMonta la hoja de gastos completa con SUMA y PROMEDIO, aplica formato de moneda y añade una columna «Pagado» con Sí/No y una fórmula SI que muestre Pagado o Pendiente. Guarda el archivo como `.xlsx`."
+            },
+            {
+              "slug": "excel-ordenar-filtrar",
+              "title": "Excel 2 · Ordenar, filtrar y tabla de datos",
+              "duration_min": 18,
+              "content_md": "# Ordenar, filtrar y tabla de datos\n\nCuando una hoja pasa de veinte filas, la pregunta ya no es «cómo calcular» sino «cómo encontrar». Aquí entran las tablas y los filtros.\n\n## Convertir el rango en tabla\n1. Selecciona cualquier celda de tus datos.\n2. Pulsa **Insertar > Tabla** y confirma que **La tabla tiene encabezados** está marcado.\n3. A partir de ahí cada encabezado tiene una flecha de filtro y la tabla se extiende sola cuando añades filas debajo.\n\n## Filtrar sin estropear los datos\n- Pulsa la flecha de la columna y desmarca lo que no te interesa. Filtrar **oculta** filas, no las borra.\n- Para buscar texto concreto usa **Filtros de texto > Contiene**.\n- Para quitar todos los filtros: **Datos > Borrar**.\n- Ordena **siempre** desde la flecha del encabezado, nunca seleccionando una columna y pulsando el botón de ordenar: así ordenas una columna sola y descolocas las demás.\n\n## Congelar la fila de encabezados\nCon la tabla creada, ve a **Vista > Inmovilizar** y elige inmovilizar la fila superior. Al bajar por la hoja seguirás viendo los títulos.\n\n## Un resumen sin fórmulas raras\n1. Selecciona la tabla y pulsa **Insertar > Tabla dinámica**.\n2. Arrastra el campo de categoría a **Filas** y el campo de importe a **Valores**.\n3. Comprueba que en Valores pone «Suma de importe»; si pone «Cuenta», cámbialo en **Configuración de campo de valor**.\n\n## Ejercicio\nCrea una tabla de 15 filas con al menos una columna de categoría y otra de importe. Filtra por una categoría, ordena por importe de mayor a menor, inmoviliza el encabezado y saca una tabla dinámica con el total por categoría."
+            }
+          ]
+        },
+        {
+          "title": "Módulo 3 · Correo electrónico profesional",
+          "lessons": [
+            {
+              "slug": "correo-que-se-responde",
+              "title": "Correo 1 · Un email que se entiende y se responde",
+              "duration_min": 15,
+              "content_md": "# Un email que se entiende y se responde\n\nUn correo bien escrito ahorra dos o tres correos más. La regla práctica es: quien lo lee debe saber **quién escribe, qué quiere y para cuándo** en menos de diez segundos.\n\n## La estructura de cuatro bloques\n1. **Asunto concreto.** «Solicitud de cita para empadronamiento» funciona; «Consulta» o «Hola» no.\n2. **Saludo con nombre.** «Buenos días, Marta:» si sabes a quién escribes. Si no lo sabes: «Buenos días:».\n3. **Qué pides y por qué.** Una frase de contexto y una petición clara, en ese orden.\n4. **Cierre con plazo y firma.** «¿Puede confirmarme antes del viernes?» más tu nombre, teléfono y, si aplica, número de expediente.\n\n## Reglas de estilo que se agradecen\n- Frases cortas. Si una frase tiene tres comas, divídela.\n- Una sola petición por correo. Si necesitas dos cosas distintas, manda dos correos.\n- Nada de MAYÚSCULAS para enfadarse: se lee como un grito y no ayuda a resolver.\n- Si respondes a un hilo, conserva el asunto y cita solo la parte relevante del mensaje anterior.\n- Adjunta con nombre descriptivo: `2026-01-15-solicitud-cita.pdf`, no `Documento1.pdf`.\n\n## Enviar un correo formal paso a paso\n1. Pulsa **Redactar** y escribe primero el asunto, antes que el cuerpo: te obliga a decidir de qué va.\n2. Escribe el cuerpo con los cuatro bloques.\n3. Pulsa **Revisar** la ortografía (en Gmail, los tres puntos > Revisar ortografía).\n4. Añade los adjuntos **antes** de escribir las direcciones, así no se te olvidan.\n5. Revisa que la persona está en **Para** y nadie que no toque en **Cc**.\n6. Envía y comprueba en **Enviados** que salió.\n\n## Ejercicio\nEscribe un correo a una administración pidiendo cita previa. Asunto concreto, saludo con nombre si lo conoces, petición en una frase, plazo de respuesta y firma con tus datos de contacto. Guárdalo en **Borradores** y relee antes de enviarlo."
+              ,
+              "quiz": {
+                "title": "Comprobación · Correo profesional y ofimática",
+                "pass_score": 70,
+                "questions": [
+                  {
+                    "prompt": "¿Cuál de estos asuntos es el más adecuado para un correo a una administración?",
+                    "options": [
+                      "Consulta",
+                      "Solicitud de cita previa para empadronamiento (expediente 1234)",
+                      "URGENTE!!!!",
+                      "Hola"
+                    ],
+                    "answer_index": 1,
+                    "explanation": "El asunto debe decir de qué va el correo y, si existe, incluir la referencia del expediente. «Consulta» u «Hola» obligan a abrir el correo para saber qué se pide, y «URGENTE» en mayúsculas no aporta información."
+                  },
+                  {
+                    "prompt": "En Word quieres que todos los títulos del documento cambien de tamaño a la vez. ¿Qué haces?",
+                    "options": [
+                      "Seleccionar cada título y cambiarle el tamaño a mano",
+                      "Modificar el estilo Título 1 y Título 2 desde Inicio > Estilos",
+                      "Poner los títulos en negrita y en MAYÚSCULAS",
+                      "Cambiar el tamaño de la fuente del estilo Normal"
+                    ],
+                    "answer_index": 1,
+                    "explanation": "Los estilos son la forma correcta: al editar el estilo, todos los títulos que lo usan se actualizan. Además el índice automático y el panel de navegación dependen de los estilos."
+                  },
+                  {
+                    "prompt": "En Excel escribes =SUMA(B2:B6) en B7 y copias esa fórmula a C7. ¿Qué calcula C7?",
+                    "options": [
+                      "Vuelve a sumar B2:B6",
+                      "Suma C2:C6, porque las referencias se desplazan al copiar",
+                      "Da error, las fórmulas no se pueden copiar",
+                      "Suma B2:C6"
+                    ],
+                    "answer_index": 1,
+                    "explanation": "Las referencias sin dólares son relativas: al copiar hacia la derecha o hacia abajo se desplazan. Para fijar una celda hay que escribirla como $B$2 (la tecla F4 añade los dólares)."
+                  },
+                  {
+                    "prompt": "Antes de enviar un correo con un archivo adjunto, ¿qué comprobación es más importante?",
+                    "options": [
+                      "Que el adjunto tiene un nombre descriptivo con la fecha y que el destinatario de Para es el correcto",
+                      "Que el correo ocupa menos de 10 líneas",
+                      "Enviarlo primero a ti mismo en copia oculta siempre",
+                      "Escribir el asunto en mayúsculas"
+                    ],
+                    "answer_index": 0,
+                    "explanation": "Un adjunto con nombre descriptivo (fecha + contenido) se encuentra después, y revisar «Para» evita enviar información personal a quien no debe. El resto de opciones no previenen errores reales."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "ia-practica",
+      "title": "IA práctica para el día a día",
+      "summary": "Qué es (y qué no es) un asistente de IA, cómo pedirle cosas con instrucciones claras y cuatro usos concretos: redactar, resumir, estudiar y preparar entrevistas.",
+      "description": "Curso sin jerga técnica. Se trabaja con asistentes de IA de uso común (chat de texto) y con criterios de privacidad claros: qué datos nunca conviene pegar en un chat.",
+      "level": "basico",
+      "language": "es",
+      "cover": "",
+      "translations": {
+        "pt": {
+          "title": "IA prática para o dia a dia",
+          "summary": "O que é (e o que não é) um assistente de IA, como pedir com instruções claras e quatro usos concretos: redigir, resumir, estudar e preparar entrevistas."
+        },
+        "en": {
+          "title": "Practical AI for everyday life",
+          "summary": "What an AI assistant is (and is not), how to ask with clear instructions and four concrete uses: drafting, summarising, studying and preparing interviews."
+        },
+        "ca": {
+          "title": "IA pràctica per al dia a dia",
+          "summary": "Què és (i què no és) un assistent d'IA, com demanar amb instruccions clares i quatre usos concrets: redactar, resumir, estudiar i preparar entrevistes."
+        }
+      },
+      "modules": [
+        {
+          "title": "Módulo 1 · Entender la IA sin humo",
+          "lessons": [
+            {
+              "slug": "que-es-un-asistente-de-ia",
+              "title": "IA 1 · Qué es un asistente de IA y qué no es",
+              "duration_min": 12,
+              "content_md": "# Qué es un asistente de IA y qué no es\n\nUn asistente de IA («chat» de texto) es un programa que ha leído muchísimo texto y ha aprendido a continuar frases de forma verosímil. Eso lo hace muy útil para redactar y muy poco fiable para datos exactos.\n\n## Lo que hace bien\n- Reordenar y mejorar un texto que ya tienes: pasarlo a tono formal, acortarlo, corregir la ortografía.\n- Generar borradores: un correo, una lista de pasos, un guion de entrevista.\n- Explicar algo de dos maneras distintas hasta que lo entiendes.\n- Traducir y adaptar el registro de un texto.\n\n## Lo que no debes pedirle sin verificar\n- Fechas, plazos, precios, leyes o requisitos oficiales: puede inventarlos con total seguridad.\n- Trámites concretos: para eso están las webs oficiales (mira la sección de recursos de esta plataforma).\n- Decisiones médicas, legales o fiscales: puede orientarte, no puede sustituir a un profesional.\n- Cálculos con consecuencias económicas: pide el método y compruébalo tú.\n\n## Privacidad: qué nunca pegas en un chat\n- Números de documento (DNI, NIE, pasaporte), número de la Seguridad Social o datos bancarios.\n- Direcciones exactas, teléfonos y nombres completos de terceros.\n- Informes médicos o datos de salud.\n- Datos de tu empresa que no sean públicos.\n\nSustituye esos datos por marcadores: «[mi nombre]», «[mi ciudad]», «[número de expediente]». El resultado te sirve igual y no expones nada.\n\n## El error más común\nCreer que la IA «sabe» si algo es verdad porque lo dice con seguridad. Trata la respuesta como un borrador de un compañero muy rápido al que todavía no le has visto hacer el trabajo: te ahorra tiempo, pero la responsabilidad de lo que envías es tuya.\n\n## Ejercicio\nPide a un asistente: «Explícame en cinco frases qué es la vida laboral y para qué sirve, sin tecnicismos». Después entra en la web oficial de la Seguridad Social y comprueba si las cinco frases son ciertas. Anota qué ha acertado y qué no."
+            },
+            {
+              "slug": "como-pedir-bien",
+              "title": "IA 2 · Cómo pedir bien: contexto, tarea, formato y límites",
+              "duration_min": 14,
+              "content_md": "# Cómo pedir bien: contexto, tarea, formato y límites\n\nLa diferencia entre una respuesta inútil y una respuesta aprovechable casi nunca está en el modelo: está en la instrucción. Una buena petición tiene cuatro partes.\n\n## Las cuatro partes de una instrucción\n1. **Contexto:** quién eres y para qué es. «Soy una persona que busca su primer empleo en España y escribe a una empresa de logística.»\n2. **Tarea:** qué hay que hacer, con un verbo claro. «Redacta», «resume», «corrige», «compara».\n3. **Formato:** cómo quieres la salida. «En 120 palabras», «en una tabla de tres columnas», «en lista numerada de cinco pasos».\n4. **Límites:** qué no quieres. «Sin palabras rebuscadas», «sin inventar datos», «en español de España», «sin emojis».\n\n## Compara\n- Petición floja: «Hazme un correo para pedir trabajo».\n- Petición útil: «Escribe un correo de 100 palabras a una empresa de logística para el puesto de mozo de almacén. Datos: tengo dos años de experiencia en almacén, carnet de carretilla y disponibilidad inmediata. Tono profesional, sin exagerar, en español de España. Termina con una petición clara de entrevista. No inventes datos que no te he dado.»\n\n## Iterar es parte del trabajo\n- Si la respuesta no te sirve, no empieces de cero: di qué sobra y qué falta. «Más corto y sin la frase final».\n- Pide dos versiones y elige: «Dame una versión formal y otra cercana».\n- Pide que te haga preguntas antes de responder: «Antes de escribir, pregúntame lo que necesites saber». Suele mejorar el resultado.\n\n## Comprobar el resultado en tres preguntas\n- ¿Es verdad lo que dice? ¿Cada dato sale de lo que yo he escrito?\n- ¿Lo firmaría yo? Si suena a folleto, quítale adjetivos.\n- ¿Dice lo que quiero pedir? Si no hay una petición concreta, no está terminado.\n\n## Ejercicio\nEscribe la misma petición dos veces: una en una sola frase y otra con las cuatro partes. Compara las dos respuestas y anota en tres líneas qué cambió. Guarda la petición de cuatro partes como plantilla."
+            }
+          ]
+        },
+        {
+          "title": "Módulo 2 · Casos de uso reales",
+          "lessons": [
+            {
+              "slug": "ia-redactar-correos",
+              "title": "IA 3 · Redactar correos, cartas y resúmenes",
+              "duration_min": 15,
+              "content_md": "# Redactar correos, cartas y resúmenes\n\nAquí la IA ahorra tiempo de verdad: cuando tú ya sabes qué quieres decir y solo te falta la forma.\n\n## Corregir un texto que ya has escrito\n1. Escribe tu borrador sin preocuparte por el estilo.\n2. Pega el borrador con esta instrucción: «Corrige la ortografía y la gramática. No cambies el significado. Español de España. Devuélveme solo el texto corregido».\n3. Lee la versión corregida en voz baja y recupera cualquier palabra tuya que te represente mejor.\n\n## Adaptar el tono\n- «Pásalo a tono formal para una administración pública, sin frases hechas».\n- «Acórtalo a 80 palabras manteniendo la petición y la fecha límite».\n- «Convierte esta lista de puntos en dos párrafos seguidos».\n\n## Resumir un documento largo\n1. Pega el texto (nunca datos personales) o súbelo si el asistente lo permite.\n2. Pide: «Resume en cinco puntos, y después dime qué tres cosas se me piden a mí concretamente y con qué plazo».\n3. Comprueba el plazo en el documento original. Los plazos son el dato que más se equivoca.\n\n## Plantilla que puedes reutilizar\n- «Actúa como corrector de textos administrativos. Te paso un borrador. Corrige ortografía y sintaxis, mantén el significado y el registro formal, y devuélveme el texto limpio. Después, en una línea aparte, dime si falta la petición o el plazo.»\n\n## Ejercicio\nEscribe un correo de 60 palabras pidiendo información sobre un curso y pásalo por el corrector. Después pide una versión formal y una cercana. Elige una, guárdala y compárala con tu borrador original para ver qué has aprendido de tu propio estilo."
+            },
+            {
+              "slug": "ia-estudiar-y-entrevistas",
+              "title": "IA 4 · Estudiar y preparar entrevistas con IA",
+              "duration_min": 16,
+              "content_md": "# Estudiar y preparar entrevistas con IA\n\nLa IA es buena creando práctica: preguntas, casos, ejercicios. Tú aportas el material real y compruebas.\n\n## Estudiar con preguntas, no con resúmenes\n1. Pide: «Hazme diez preguntas tipo test sobre este texto que te paso. Dame las soluciones después de que yo responda».\n2. Responde sin mirar el texto.\n3. Pide que corrija y que explique solo los fallos.\n4. Repite con las preguntas falladas dos días después. Repasar en días separados funciona mucho mejor que leer dos horas seguidas.\n\n## Preparar una entrevista de trabajo\n1. Pega la oferta (sin datos personales) y tu CV resumido.\n2. Pide: «Escribe ocho preguntas de entrevista para este puesto, de las más probables a las más difíciles. Después dame para cada una la idea clave de una respuesta correcta en dos líneas».\n3. Ensaya en voz alta. Grábate un minuto con el móvil y escucha: casi todo el mundo descubre que habla demasiado despacio o demasiado deprisa.\n4. Pide: «Hazme de entrevistador y hazme las preguntas de una en una. No me des la respuesta hasta que yo responda».\n\n## Preguntas que conviene preparar siempre\n- «Cuéntame algo sobre ti»: dos frases de presente (qué sabes hacer) y una de futuro (qué buscas).\n- «¿Por qué quieres trabajar aquí?»: un motivo concreto de la oferta, no una frase genérica.\n- «Cuéntame un problema que resolviste»: situación, qué hiciste, qué resultado. En ese orden y en un minuto.\n- «¿Cuáles son tus puntos débiles?»: uno real y qué estás haciendo para mejorarlo.\n\n## Lo que no se le pide a la IA\nQue decida por ti en una negociación salarial o que te diga si una oferta es buena. Te da argumentos; la decisión y la firma son tuyas.\n\n## Ejercicio\nPega una oferta real de empleo (sin tus datos) y pide las ocho preguntas. Prepara tus respuestas en dos líneas cada una y ensaya con el asistente como entrevistador. Anota las dos preguntas que peor te salieron.",
+              "quiz": {
+                "title": "Comprobación · IA práctica",
+                "pass_score": 70,
+                "questions": [
+                  {
+                    "prompt": "¿Cuál de estas instrucciones está mejor construida?",
+                    "options": [
+                      "Hazme un correo para pedir trabajo",
+                      "Escribe un correo de 100 palabras a una empresa de logística, con dos años de experiencia propia y disponibilidad inmediata, tono profesional, en español de España y sin inventar datos",
+                      "Escríbeme lo mejor que se te ocurra",
+                      "Correo de trabajo urgente"
+                    ],
+                    "answer_index": 1,
+                    "explanation": "La instrucción completa da contexto, tarea, formato (100 palabras) y límites (tono, idioma, no inventar datos). Las otras no le permiten acertar porque no dicen qué se necesita."
+                  },
+                  {
+                    "prompt": "Quieres saber el plazo oficial para presentar un documento de extranjería. ¿Qué haces con la respuesta del asistente de IA?",
+                    "options": [
+                      "Usarla tal cual: el asistente ha leído toda la normativa",
+                      "Verificar el plazo en la web oficial o la sede electrónica antes de actuar",
+                      "Preguntar dos veces al mismo asistente y confirmar si repite la respuesta",
+                      "Mandar un correo a la administración preguntando si es cierto"
+                    ],
+                    "answer_index": 1,
+                    "explanation": "Los plazos y requisitos son datos de alto riesgo: el asistente puede inventarlos con seguridad y repetirlos. La única fuente válida es la web oficial o la sede electrónica."
+                  },
+                  {
+                    "prompt": "¿Qué dato es mejor no escribir nunca en el chat de una IA?",
+                    "options": [
+                      "El título de la oferta de empleo a la que quieres aplicar",
+                      "El número de tu NIE o pasaporte",
+                      "La descripción de lo que sabes hacer",
+                      "El tono en el que quieres que te escriba el texto"
+                    ],
+                    "answer_index": 1,
+                    "explanation": "Los números de documento, la Seguridad Social, datos bancarios, de salud y direcciones exactas son datos personales que no deben salir de tu ordenador. Sustitúyelos por marcadores como [mi número de expediente]."
+                  },
+                  {
+                    "prompt": "Estás estudiando un tema y la IA te resuelve los fallos. ¿Qué estrategia ayuda más a aprender?",
+                    "options": [
+                      "Leer el resumen completo en voz alta hasta que suene familiar",
+                      "Pedir solo las preguntas falladas y repasarlas dos días después",
+                      "Pedir que te dé el examen resuelto antes de intentarlo",
+                      "Estudiar todo seguido en una sesión larga"
+                    ],
+                    "answer_index": 1,
+                    "explanation": "Repasar solo lo que has fallado y volver a hacerlo días después (repaso espaciado) es mucho más eficiente que releer o estudiar en bloque: la memoria fija mejor lo que recuperas por ti mismo."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "empleo-cv",
+      "title": "Empleo y CV: cómo buscar trabajo en España",
+      "summary": "Tu CV en formato español, carta de presentación, dónde están las ofertas de verdad y qué trámites básicos necesitas tener resueltos antes de firmar.",
+      "description": "Recorrido práctico para una persona que busca empleo en España, llegue de donde llegue. Incluye plantillas descargables desde el creador de CV de la plataforma y enlaces a las sedes oficiales para cada trámite.",
+      "level": "basico",
+      "language": "es",
+      "cover": "",
+      "translations": {
+        "pt": {
+          "title": "Emprego e CV: como procurar trabalho em Espanha",
+          "summary": "O seu CV em formato espanhol, carta de apresentação, onde estão realmente as ofertas e que trâmites básicos precisa de resolver antes de assinar."
+        },
+        "en": {
+          "title": "Jobs and CV: how to look for work in Spain",
+          "summary": "Your CV in Spanish format, cover letter, where the real job offers are and which basic procedures you need resolved before signing a contract."
+        },
+        "ca": {
+          "title": "Feina i CV: com buscar feina a Espanya",
+          "summary": "El teu CV en format espanyol, carta de presentació, on són de debò les ofertes i quins tràmits bàsics necessites tenir resolts abans de signar."
+        }
+      },
+      "modules": [
+        {
+          "title": "Módulo 1 · Preparar tu candidatura",
+          "lessons": [
+            {
+              "slug": "cv-formato-espanol",
+              "title": "Empleo 1 · Tu CV en formato español: qué poner y qué no",
+              "duration_min": 18,
+              "content_md": "# Tu CV en formato español: qué poner y qué no\n\nEn España se usa un CV con foto opcional y en dos páginas como máximo. Lo que se lee con más atención son los dos primeros tercios de la primera página.\n\n## Estructura recomendada\n1. **Datos y puesto**: nombre, ciudad, teléfono, correo y el puesto al que aspiras. La fecha de nacimiento y el estado civil ya no se ponen: no son necesarios y pueden abrir la puerta a discriminar.\n2. **Perfil profesional**: tres o cuatro líneas con lo que sabes hacer y lo que buscas. Nada de «persona dinámica y proactiva».\n3. **Experiencia**: de lo más reciente a lo más antiguo. Para cada puesto: empresa o lugar, ciudad, fechas (mes y año) y dos o tres logros o tareas concretas.\n4. **Formación**: título, centro, ciudad y año. Si has homologado un título extranjero, indícalo y pon el estado del trámite.\n5. **Habilidades e idiomas**: herramientas concretas y nivel de idioma. En Europa se entiende mejor A1–C2 que «nivel medio».\n\n## Cómo escribir la experiencia para que sirva\n- Mal: «Trabajos varios en almacén».\n- Bien: «Almacén de paquetería, Getafe (2023-2024). Preparé pedidos con escáner, pasando de 180 a 240 pedidos por persona y día. Formé a dos compañeros nuevos en el uso del escáner.»\n- Empieza cada línea con un verbo de acción: preparé, coordiné, atendí, resolví, formé, clasifiqué.\n- Si no tienes números, describe el volumen: «unas 200 consultas al día», «equipo de seis personas».\n\n## Errores que descartan candidaturas\n- Más de dos páginas o una sola página con letra de seis puntos.\n- Fotos que no son de perfil profesional, si decides poner foto.\n- Correo con apodo: usa `nombre.apellido@…`.\n- Errores de ortografía en el puesto al que optas.\n- Toda la experiencia con las mismas palabras copiadas de un anuncio.\n\n## Si no tienes experiencia laboral en España\nVale la experiencia de voluntariado, de apoyo familiar, de prácticas o de trabajo comunitario. Escribe la competencia real: atención al público, manejo de caja, organización de tareas, uso de herramientas digitales. Si has aprendido algo en las escuelas oficiales de idiomas o en formación gratuita del SEPE, ponlo en formación.\n\n## Ejercicio\nRedacta tu CV usando la plantilla del creador de CV de esta plataforma. Después revísalo con la prueba de los diez segundos: pídele a alguien que lo mire diez segundos y te diga qué puesto buscas y cuál es tu última experiencia. Si no acierta, el CV todavía no está claro."
+            },
+            {
+              "slug": "carta-y-perfil",
+              "title": "Empleo 2 · Carta de presentación y perfil profesional",
+              "duration_min": 14,
+              "content_md": "# Carta de presentación y perfil profesional\n\nLa carta de presentación ya casi nunca se envía sola: es un correo corto o un campo del formulario. Sirve para una cosa: explicar por qué **esta** oferta y **tú**.\n\n## Estructura en cuatro párrafos cortos\n1. **Por qué escribo**: «Me dirijo a ustedes por la oferta de X publicada en Y».\n2. **Por qué yo**: una o dos pruebas concretas de que sabes hacerlo. Números, herramientas, situación real.\n3. **Por qué ustedes**: algo específico de la empresa o del puesto que sale en su web o en su anuncio.\n4. **Cierre**: petición de entrevista y datos de contacto.\n\nEn total, entre 10 y 15 líneas. Más de veinte líneas no se leen.\n\n## Errores habituales\n- Escribir «Estimado/a» y olvidar el nombre de la empresa variable de plantilla.\n- Contar tu vida en orden: la carta se lee más rápido que el CV, no es una biografía.\n- Repetir el CV entero en formato párrafo.\n- No decir qué pides.\n\n## Perfil de LinkedIn que funciona\n1. **Titular**: puesto buscado + ciudad. «Mozo de almacén con carretilla · Getafe». No «Buscando oportunidades».\n2. **Acerca de**: tres frases con lo que haces, cómo lo has hecho y qué buscas.\n3. **Experiencia**: lo mismo que en el CV, sin mentir en las fechas.\n4. **Foto**: de perfil, enfocada, con fondo neutro.\n5. **Ubicación y búsqueda**: activa «Abrir a oportunidades de trabajo» si ya tienes cuenta o trabajo y buscas cambiar.\n\n## Preparar el correo de envío\n- Asunto: «Candidatura a mozo de almacén · [nombre]».\n- Adjunta el CV en PDF con nombre descriptivo.\n- Si hay carta, va en el cuerpo del correo o como PDF separado, nunca como foto.\n- Revisa que el número de teléfono es el tuyo actual.\n\n## Ejercicio\nElije una oferta real y escribe la carta con los cuatro párrafos. Después pide a un asistente de IA que la compruebe (sin tus datos personales) y que te diga si el párrafo 2 contiene una prueba concreta. Si no la contiene, reescríbelo con un dato real de tu experiencia."
+            }
+          ]
+        },
+        {
+          "title": "Módulo 2 · Buscar trabajo y trámites",
+          "lessons": [
+            {
+              "slug": "donde-buscar-trabajo",
+              "title": "Empleo 3 · Dónde buscar: SEPE, portales y empresas",
+              "duration_min": 16,
+              "content_md": "# Dónde buscar: SEPE, portales y empresas\n\nEl trabajo aparece de forma más lenta en los portales que en tu red cercana. Por eso conviene repartir el tiempo: mitad búsqueda online, mitad contacto directo.\n\n## Las fuentes públicas y gratuitas\n- **SEPE** (Servicio Público de Empleo Estatal): prestaciones, orientación laboral, cursos gratuitos y cita previa. Es la referencia cuando estás sin empleo.\n- **Empléate**, el portal de empleo de los servicios públicos (SEPE + ministerios): ofertas filtrables por provincia y sector.\n- **EURES**, el portal europeo de empleo: ofertas en la Unión Europea con información de condiciones por país.\n- **Servicio autonómico de empleo**: cada comunidad tiene el suyo y suele publicar ofertas locales y cursos.\n- **Sedes y tablones oficiales**: ayuntamientos, universidades y organismos publican procesos y bolsas de trabajo.\n\n## Empresas: la vía que da más frutos por hora invertida\n1. Haz una lista de 20 empresas que te interesen por zona y sector.\n2. Busca una persona de recursos humanos o un encargado en LinkedIn y en la web de la empresa.\n3. Envía un correo corto con tu CV y una frase concreta: qué has visto de la empresa y qué puedes hacer.\n4. Vuelve a escribir a los 10-12 días si no hay respuesta. Sin insistir de más: una vez.\n\n## Cómo no caer en ofertas falsas\n- Desconfía de quien pide dinero por adelantado, por un curso o por «materiales». Un empleo no se paga.\n- Pide que la entrevista sea en un lugar con dirección identificable o por videollamada desde un dominio de empresa.\n- No envíes fotos de tu documento, número de tarjeta ni códigos que lleguen al móvil.\n- No firmes nada sin leerlo y, mucho menos, en blanco.\n\n## Organizar la búsqueda\n- Cuenta de correo dedicada: no, mejor una sola cuenta limpia con un correo profesional.\n- Hoja de seguimiento: empresa, fecha de envío, contacto, respuesta. Con revisarla cada semana te ahorras repetir candidaturas.\n- Revisa cada mañana dos alertas: una del portal autonómico y otra de Empléate.\n\n## Ejercicio\nCrea tu hoja de seguimiento con al menos cinco candidaturas enviadas o preparadas (empresa, puesto, fecha, contacto). Activa una alerta en la web pública de empleo y anota el plazo máximo de respuesta que indican, si lo indican."
+            },
+            {
+              "slug": "tramites-basicos",
+              "title": "Empleo 4 · Trámites básicos antes de firmar",
+              "duration_min": 17,
+              "content_md": "# Trámites básicos antes de firmar\n\nAntes de un contrato necesitas tres cosas: identificarte, existir para la Seguridad Social y poder cobrar en un número de cuenta. Los cuatro trámites de esta lección te sitúan.\n\n## 1. Número de afiliación a la Seguridad Social\nEs tuyo a lo largo de toda la vida laboral y no cambia aunque cambies de trabajo. Se solicita en la sede de la Seguridad Social o de forma presencial en una oficina con cita, y llega a tu domicilio. Guarda el justificante.\n\n## 2. NIE o NIF para extranjeros\nLa identificación de los extranjeros residentes en España, con número y letra, es competencia del Ministerio del Interior y, para los expedientes de extranjería, del Ministerio de Inclusión, Seguridad Social y Migraciones. Con cita previa y certificado de empadronamiento se tramita el número. Sin este número no se puede firmar un contrato de trabajo en regla.\n\n## 3. Informe de vida laboral\nEl informe de vida laboral muestra a qué empresas has estado dada de alta y con qué fechas. Se descarga gratis desde la sede de la Seguridad Social tras identificarte. Sirve para demostrar experiencia, para pedir prestaciones y para detectar errores de alta en un contrato.\n\n## 4. Cita previa y empadronamiento\n- El **empadronamiento** lo hace cada ayuntamiento: pregunta en tu oficina municipal qué documentos pide y pide cita. Es la base para muchos trámites.
+- El **documento de identificación** del solicitante debe estar en vigor cuando vayas a cualquier cita.
+- Guarda copia digital de cada trámite con el número de justificante.\n\n## Consejos de uso práctico\n- Pide **cita previa siempre** que el trámite la ofrezca: sin cita no te atienden en la mayoría de oficinas.\n- Lleva dos copias de todo lo que puedas necesitar y tus documentos en vigor.\n- Apunta en el móvil el número de justificante de cada trámite: pocas veces lo recuerdas en la próxima visita.\n- Los requisitos concretos cambian por comunidad autónoma y con el tiempo. Verifica siempre en la sede oficial que encontrarás en la sección de recursos de esta plataforma: esta lección es orientativa y no sustituye a la información oficial.\n\n## Ejercicio\nAbre la sección de recursos de la plataforma y entra en dos sedes oficiales: la de la Seguridad Social y la del trámite de extranjería. Anota para cada una: qué trámite te interesa, si pide cita previa y qué documentos básicos indica. Con esas notas haz una lista de los tres papeles que te faltan.",
+              "quiz": {
+                "title": "Comprobación · Empleo, CV y trámites",
+                "pass_score": 70,
+                "questions": [
+                  {
+                    "prompt": "¿Qué longitud máxima tiene un CV en el formato español habitual?",
+                    "options": [
+                      "Una página compleja, con todo en letra pequeña",
+                      "Dos páginas como máximo, con lo más importante al principio",
+                      "Cinco páginas, para que se vea todo lo que has hecho",
+                      "No hay límite, se puede pegar el historial completo"
+                    ],
+                    "answer_index": 1,
+                    "explanation": "Con dos páginas como máximo y lo más relevante en los dos primeros tercios de la primera página. Un CV de cinco páginas no se lee y una sola página obliga a meterlo todo con letra diminuta."
+                  },
+                  {
+                    "prompt": "Que un empleador pida dinero por adelantado para un curso o «materiales» antes de contratarte indica qué?",
+                    "options": [
+                      "Que el puesto es serio porque invierten en formación",
+                      "Que es un fraude: un empleo no se paga",
+                      "Que es un trámite normal de extranjería",
+                      "Que te garantizarán el contrato si pagas rápido"
+                    ],
+                    "answer_index": 1,
+                    "explanation": "Pedir dinero para acceder a un empleo es una señal clara de estafa. Ninguna oferta legítima cobra por adelantado ni exige códigos que llegan al móvil o fotos de documentos."
+                  },
+                  {
+                    "prompt": "¿Para qué sirve el informe de vida laboral?",
+                    "options": [
+                      "Para saber a qué empresas has estado de alta y con qué fechas, y demostrar experiencia o cobrar prestaciones",
+                      "Para cambiar de número de NIE cuando lo pierdes",
+                      "Para empadronarte en el ayuntamiento",
+                      "Para pedir una tarjeta sanitaria europea"
+                    ],
+                    "answer_index": 0,
+                    "explanation": "El informe de vida laboral recoge las altas y bajas de tus afiliaciones. Se descarga gratis en la sede de la Seguridad Social y sirve para demostrar experiencia y para reclamar correcciones."
+                  },
+                  {
+                    "prompt": "Has escrito una línea de experiencia en tu CV como «Trabajos varios en almacén». ¿Qué la mejoraría?",
+                    "options": [
+                      "Ponerla en negrita y en mayúsculas",
+                      "Añadir fechas, tareas concretas con verbos de acción y un dato de volumen o resultado",
+                      "Repetirla en cada una de las candidaturas sin cambiar nada",
+                      "Cambiarla por «persona proactiva y dinámica»"
+                    ],
+                    "answer_index": 1,
+                    "explanation": "Con fechas, tareas con verbo de acción y un dato concreto (pedidos por día, tamaño del equipo, aumento del resultado) la línea se convierte en prueba. Las mayúsculas y los adjetivos genéricos no informan de nada."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "slug": "punto-de-acceso-general",
+      "title": "Punto de Acceso General · Catálogo de trámites del Estado",
+      "category": "tramites",
+      "url": "https://administracion.gob.es",
+      "lang": "es",
+      "summary": "Buscador oficial de trámites y servicios de la Administración General del Estado, con enlace a cada sede electrónica.",
+      "notes": "Úsalo como índice: cualquier trámite se busca aquí y te lleva a la sede responsable."
+    },
+    {
+      "slug": "seguridad-social",
+      "title": "Seguridad Social · Número de afiliación e informe de vida laboral",
+      "category": "tramites",
+      "url": "https://www.seg-social.gob.es",
+      "lang": "es",
+      "summary": "Portal de la Seguridad Social: trámites de afiliación, informe de vida laboral y solicitud de prestaciones.",
+      "notes": "El informe de vida laboral se descarga gratis tras identificarse en la sede electrónica."
+    },
+    {
+      "slug": "extranjeria-inclusion",
+      "title": "Extranjería e inmigración · Ministerio de Inclusión, Seguridad Social y Migraciones",
+      "category": "tramites",
+      "url": "https://extranjeros.inclusion.gob.es",
+      "lang": "es",
+      "summary": "Información oficial de autorizaciones de residencia y trabajo, modelos y formularios de extranjería.",
+      "notes": "Los requisitos cambian por comunidad autónoma y con las reformas del reglamento; verifica siempre en la web oficial."
+    },
+    {
+      "slug": "aeat-nif-extranjeros",
+      "title": "Agencia Tributaria · NIF de personas físicas, incluidos extranjeros",
+      "category": "tramites",
+      "url": "https://sede.agenciatributaria.gob.es",
+      "lang": "es",
+      "summary": "Sede electrónica de la Agencia Tributaria: alta censal, NIF/NIE para extranjeros y certificados tributarios.",
+      "notes": "La solicitud del número de identificación fiscal para extranjeros se hace con cita previa o desde la sede."
+    },
+    {
+      "slug": "sepe",
+      "title": "SEPE · Servicio Público de Empleo Estatal",
+      "category": "empleo",
+      "url": "https://www.sepe.es",
+      "lang": "es",
+      "summary": "Prestaciones por desempleo, orientación laboral, cursos gratuitos y cita previa con el servicio público de empleo.",
+      "notes": "Para prestaciones y cursos necesitas estar inscrito como demandante de empleo."
+    },
+    {
+      "slug": "empleate",
+      "title": "Empléate · Portal de empleo de los servicios públicos",
+      "category": "empleo",
+      "url": "https://empleate.gob.es",
+      "lang": "es",
+      "summary": "Buscador público de ofertas de empleo con filtros por provincia, sector y tipo de jornada.",
+      "notes": "Permite guardar alertas por correo para cada búsqueda."
+    },
+    {
+      "slug": "eures",
+      "title": "EURES · Portal europeo de empleo",
+      "category": "empleo",
+      "url": "https://europa.eu/eures",
+      "lang": "es",
+      "summary": "Ofertas de trabajo en la Unión Europea, con información de condiciones de vida y trabajo por país.",
+      "notes": "Útil si estás dispuesto a moverte dentro de la UE y quieres comparar condiciones."
+    },
+    {
+      "slug": "educacion-homologacion",
+      "title": "Ministerio de Educación · Homologación y equivalencia de títulos",
+      "category": "formacion",
+      "url": "https://www.educacion.gob.es",
+      "lang": "es",
+      "summary": "Información oficial sobre homologación de títulos extranjeros, equivalencia y reconocimiento profesional.",
+      "notes": "Guarda el número de justificante de la solicitud: es la referencia para cualquier consulta."
+    },
+    {
+      "slug": "empadronamiento-ayuntamiento",
+      "title": "Empadronamiento · Tu ayuntamiento",
+      "category": "tramites",
+      "url": "https://administracion.gob.es",
+      "lang": "es",
+      "summary": "El certificado de empadronamiento se solicita en la oficina municipal de tu localidad y suele requerir cita previa.",
+      "notes": "Cada ayuntamiento publica sus documentos y tasas; consulta su sede electrónica o llama al 010."
+    },
+    {
+      "slug": "formacion-gratuita-sepe",
+      "title": "Formación gratuita y certificados de profesionalidad · SEPE",
+      "category": "formacion",
+      "url": "https://www.sepe.es",
+      "lang": "es",
+      "summary": "Cursos de formación para el empleo y certificados de profesionalidad, gratuitos para personas desempleadas en la mayoría de comunidades.",
+      "notes": "Muchos cursos tienen plazas limitadas y listas de espera: consulta el plazo en tu servicio autonómico."
+    }
+  ]
+}
