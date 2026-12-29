@@ -544,11 +544,15 @@
             `Ordenado (O(n log n)): [${sorted.join(", ")}]`,
             `Mín: ${sorted[0]} · Máx: ${sorted[sorted.length - 1]} · Média: ${(sorted.reduce((s, v) => s + v, 0) / (sorted.length || 1)).toFixed(2)}`
           ];
-        } else if ((sub === "bin" || sub === "binary") && parts[2]) {
-          const n = parseInt(parts[2], 10);
-          out = Number.isNaN(n)
-            ? ["Informe um número inteiro (ex: code bin 42)."]
-            : [`Decimal: ${n}  |  Binário: 0b${(n >>> 0).toString(2)}  |  Hex: 0x${(n >>> 0).toString(16).toUpperCase()}  |  Octal: 0o${(n >>> 0).toString(8)}`];
+        } else if (sub === "bin" || sub === "binary") {
+          if (parts.length !== 3 || !/^[+-]?\d{1,128}$/.test(parts[2])) {
+            out = ["Informe um número inteiro decimal de até 128 dígitos (ex: code bin 42)."];
+          } else {
+            const n = BigInt(parts[2]);
+            const sign = n < 0n ? "-" : "";
+            const magnitude = n < 0n ? -n : n;
+            out = [`Decimal: ${n}  |  Binário: ${sign}0b${magnitude.toString(2)}  |  Hex: ${sign}0x${magnitude.toString(16).toUpperCase()}  |  Octal: ${sign}0o${magnitude.toString(8)}`];
+          }
         } else if ((sub === "calc" || sub === "eval") && parts[2]) {
           try {
             const val = safeCalc(parts.slice(2).join(" "));
