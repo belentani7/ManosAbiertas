@@ -482,12 +482,20 @@ export function publishCurriculumHtml(root = resolve(dirname(fileURLToPath(impor
   if (!existsSync(stylesheetSource)) throw new Error(`Missing curriculum stylesheet: ${stylesheetSource}`);
   copyFileSync(stylesheetSource, join(outputRoot, 'curriculum-pages.css'));
 
+  const plan = [];
   let pageCount = 0;
   for (const module of modules) {
+    const lessons = [];
+    plan.push({ dir: module.dir, titles: module.titles, lessons });
     for (const level of CURRICULUM_LEVELS) {
+      const goals = {};
+      lessons.push({ level, goals });
       for (const language of CURRICULUM_PAGE_LANGUAGES) {
         const source = sourceFiles(root, module.dir, level, language);
         const { title, levelLabel } = readTitle(source.markdown, level);
+        // Keep one learning objective per translation. The lesson ID is language independent.
+        const firstGoal = source.markdown.match(/^[-*] (.+)$/m)?.[1];
+        goals[language.code] = firstGoal?.replace(/[*_`]/g, '') || readDescription(source.markdown);
         module.titles[language.code] ??= level === '00'
           ? title
           : readTitle(sourceFiles(root, module.dir, '00', language).markdown, '00').title;
@@ -531,6 +539,9 @@ export function publishCurriculumHtml(root = resolve(dirname(fileURLToPath(impor
 
   const expectedPages = 832;
   if (pageCount !== expectedPages) throw new Error(`Curriculum HTML output mismatch: ${pageCount}/${expectedPages}`);
+  mkdirSync(join(root, 'public/assets'), { recursive: true });
+  writeFileSync(join(root, 'public/assets/plan-data.js'),
+    'window.studyModules = ' + JSON.stringify(plan, null, 1) + ';\n');
   return { modules: modules.length, languages: CURRICULUM_PAGE_LANGUAGES.length, levels: CURRICULUM_LEVELS.length, pages: pageCount };
 }
 

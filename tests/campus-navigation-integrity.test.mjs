@@ -32,6 +32,7 @@ function localTarget(value) {
   const institutionalPages = new Map([
     ['/index.html', resolve(root, 'index.html')],
     ['/programas.html', resolve(root, 'programas.html')],
+    ['/plan.html', resolve(root, 'plan.html')],
     ['/orientacion.html', resolve(root, 'orientacion.html')],
     ['/recursos.html', resolve(root, 'recursos.html')],
     ['/proyecto.html', resolve(root, 'proyecto.html')],

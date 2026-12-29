@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi plan de IA · Manos Abiertas</title>
+<meta name="description" content="Organiza tu aprendizaje de inteligencia artificial. Ocho módulos con lecturas en español, portugués, catalán e inglés.">
+<link rel="icon" href="./assets/favicon.svg">
+<link rel="stylesheet" href="./assets/plan.css">
+<script defer src="./assets/plan-data.js"></script>
+<script defer src="./assets/plan.js"></script>
+</head>
+<body>
+<a class="skip" href="#catalog">Saltar a los niveles</a>
+<header><nav><a class="brand" href="./index.html"><svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M7 23q8-11 17-2 9-9 17 2M11 30q13 16 26 0"/></svg> MANOS<br>ABIERTAS</a>
+<a href="./taller-aula.html">Taller</a><a href="./campus/">Campus →</a></nav></header>
+<main>
+<section class="hero">
+<div>
+<small>Inteligencia artificial　/　Curso abierto</small>
+<h1>Mi plan de <em>IA</em></h1>
+<p id="goal">Aprende a tu ritmo. Elige un módulo o empieza desde el principio.</p>
+<a class="action" id="resume" href="./curriculum-html/index.html">Explorar el curso →</a>
+</div>
+<aside aria-label="Mi progreso">
+<div class="between"><strong id="score">Mi avance</strong><small id="percentage"></small></div>
+<progress id="progress" aria-label="Avance del curso" max="208" value="0"></progress>
+<label>Meta semanal <select id="target" aria-label="Niveles por semana"><option value="1">1 nivel</option><option value="2">2 niveles</option><option value="3">3 niveles</option><option value="5">5 niveles</option><option value="7">7 niveles</option></select></label>
+<p id="week" role="status"></p>
+</aside>
+</section>
+<p id="notice">El avance se guarda en este navegador. Cambiar el idioma de lectura conserva tus marcas.</p>
+<noscript><a href="./curriculum-html/index.html">Leer las lecciones sin JavaScript</a></noscript>
+<section id="catalog" tabindex="-1">
+<h2>Biblioteca</h2>
+<div class="filters">
+<label>Buscar por objetivo<input id="search" type="search" placeholder="Ej. películas"></label>
+<label>Módulo<select id="module"><option value="">Los ocho módulos</option></select></label>
+<label>Estado<select id="status"><option value="all">Todos</option><option value="todo">Pendientes</option><option value="saved">Guardados</option><option value="done">Completados</option></select></label>
+<label>Idioma de lectura<select id="language"><option value="ES">Español</option><option value="PT">Português</option><option value="CA">Català</option><option value="EN">English</option></select></label>
+</div>
+<div class="between"><p role="status" id="count"></p><button id="clear">Quitar filtros</button></div>
+<div id="cards"></div>
+<div class="between pager"><button id="prev">← Anterior</button><span id="page"></span><button id="next">Siguiente →</button></div>
+</section>
+<footer><a href="./curriculum-html/index.html">Catálogo original</a><button id="export">Descargar mi plan</button><button id="reset">Borrar mi plan</button></footer>
+</main>
+<dialog id="reader" aria-labelledby="heading">
+<div class="bar"><span id="where"></span><a id="source">Original →</a><button id="close" autofocus>Cerrar ×</button></div>
+<article><h2 id="heading"></h2><div id="body" aria-live="polite"></div></article>
+<div class="bar"><button id="finish" class="action">Completar</button><button id="forward">Siguiente →</button></div>
+</dialog>
+</body></html>

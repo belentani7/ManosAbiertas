@@ -54,7 +54,7 @@
     .art{pointer-events:none;position:absolute;width:min(83vw,445px);right:-15vw;bottom:-35px;opacity:.42;z-index:-1}.art-label,.edge-label{display:none}.bottom{grid-template-columns:1fr 1fr;gap:20px 18px}.bottom .statement{font-size:.56rem}.path strong{font-size:1.13rem}.bottom .path:last-child{grid-column:1/-1}}
     @media(max-width:390px){.nav{gap:3px 10px}.nav a{font-size:.69rem}h1{font-size:3.6rem}.hero{padding-bottom:125px}.art{width:100%;right:-30%;opacity:.32}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}.art{transform:none!important}.stage:before{background:transparent!important}}
-    @view-transition{navigation:auto}
+    @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
   </style>
 
 <!-- repo-forge:head -->
@@ -76,7 +76,14 @@
   <link rel="canonical" href="https://www.belentani.es/ManosAbiertas/" />
 <meta property="og:url" content="https://www.belentani.es/ManosAbiertas/" />
 <meta name="twitter:description" content="Formación gratuita para avanzar con autonomía: competencias digitales, orientación laboral, idiomas y recursos contrastados. Empieza por lo que necesitas." />
-</head>
+<style>
+.nav{flex-wrap:wrap}
+.guides{display:flex;gap:12px 24px;flex-wrap:wrap;border-top:1px solid #d5b9a1;padding-top:1em}
+.guides a,#contenido details a{color:#703212;text-underline-offset:4px}
+#contenido article p{margin-block:12px;line-height:1.55}
+#contenido details{cursor:pointer}
+#contenido details p{margin-block:10px}
+</style></head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <div class="stage" data-stage>
@@ -90,35 +97,22 @@
       <nav class="nav" aria-label="Navegación principal">
         <a href="./orientacion.html">Empieza aquí</a>
         <a href="./programas.html">Aprender</a>
-        <a href="./guia-web.html">Guía de aprendizaje</a>
         <a href="./platform-pages/21-courses.html">Rutas abiertas</a>
         <a href="./empleo.html">Empleo</a>
         <a href="./recursos.html">Recursos</a>
-        <a href="./ai-lab.html">Laboratorio IA</a>
+        <a href="./plan.html">Mi plan</a>
         <a class="nav-campus" href="./campus/">Campus ↗</a>
-        <a href="./curriculum-html/index.html">832 lecciones HTML</a>
-        <a href="https://www.belentani.es/" rel="home">Plataforma Belentani ↗</a>
       </nav>
     </header>
     <main id="contenido" tabindex="-1" class="frame">
-<section aria-labelledby="primeros-pasos" style="margin:2rem auto;padding:clamp(1.4rem,5vw,4rem);background:#fff7e8;color:#292318;border:1px solid #e8ceb0;border-radius:1.75rem;max-width:76rem">
-  <p style="font-weight:700;color:#874521;letter-spacing:.08em">ORIENTACIÓN</p>
-  <h2 id="primeros-pasos" style="font-size:clamp(2rem,6vw,4rem);line-height:1.05;max-width:16ch;margin:.4em 0">Empieza por lo que necesitas hoy.</h2>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1.25rem">
-    <article><h3>Preparar mi búsqueda de empleo</h3><p>Elige una oferta y anota dónde puedes demostrar cada requisito.</p><a style="color:#713415;text-decoration:underline" href="./empleo.html">Abrir herramientas de empleo</a></article>
-    <article><h3>Aprender un idioma</h3><p>Elige una situación real y practica cómo iniciar la conversación.</p><a style="color:#713415;text-decoration:underline" href="./idiomas.html">Explorar idiomas</a></article>
-    <article><h3>Seguir un programa</h3><p>Escoge una meta que puedas practicar durante la semana.</p><a style="color:#713415;text-decoration:underline" href="./programas.html">Ver programas</a></article>
-  </div>
-</section>
       <section class="hero" aria-labelledby="hero-title">
         <div class="copy">
           <p class="kicker">Educación abierta · Autonomía real</p>
           <h1 id="hero-title">Aprender abre <em>caminos.</em></h1>
           <p class="intro">Una oportunidad comienza cuando tienes las herramientas para aprovecharla. Formación gratuita, orientación cercana y recursos prácticos para decidir tu siguiente paso.</p>
-          <details style="margin-block:1rem;max-width:56ch;line-height:1.55"><summary>Práctica · Preparar una cita</summary><p>Tu cita es el miércoles a las 10:00 en la oficina 3. Necesitas el justificante. ¿Qué apuntarías en tu calendario?</p><details><summary>Contrastar mi respuesta</summary><p>Incluye hora, fecha exacta, oficina y documento. Si solo te han dicho miércoles, confirma el día del mes y la dirección antes de viajar.</p></details><p><a href="https://www.belentani.es/aula/#catalogo" referrerpolicy="no-referrer">Aula · Comunicación clara ↗</a></p></details>
 <div class="actions">
             <a class="main-cta" href="./orientacion.html"><span>Encuentra tu camino</span><span aria-hidden="true">↗</span></a>
-            <a class="plain-cta" href="./proyecto.html">Conoce el proyecto ↗</a>
+            <a class="plain-cta" href="./plan.html">Mi plan de IA ↗</a>
           </div>
         </div>
         <div class="art" aria-hidden="true" data-art>
@@ -152,6 +146,20 @@
         </div>
       </section>
 
+<section aria-labelledby="primeros-pasos" style="margin:2rem auto;padding:clamp(1.4rem,5vw,4rem);background:#fff7e8;color:#292318;border:1px solid #e8ceb0;border-radius:1.75rem;max-width:76rem">
+  <p style="font-weight:700;color:#874521;letter-spacing:.08em">ORIENTACIÓN</p>
+  <h2 id="primeros-pasos" style="font-size:clamp(2rem,6vw,4rem);line-height:1.05;max-width:16ch;margin:.4em 0">Empieza por lo que necesitas hoy.</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1.25rem">
+    <article><h3>Preparar mi búsqueda de empleo</h3><p>Elige una oferta y anota dónde puedes demostrar cada requisito.</p><a style="color:#713415;text-decoration:underline" href="./empleo.html">Abrir herramientas de empleo</a></article>
+    <article><h3>Aprender un idioma</h3><p>Elige una situación real y practica cómo iniciar la conversación.</p><a style="color:#713415;text-decoration:underline" href="./idiomas.html">Explorar idiomas</a></article>
+    <article><h3>Seguir un programa</h3><p>Escoge una meta que puedas practicar durante la semana.</p><a style="color:#713415;text-decoration:underline" href="./programas.html">Ver programas</a></article>
+    <article><h3>Calcular mis turnos</h3><p>Practica fórmulas con una hoja de horas y tarifas.</p><a style="color:#713415;text-decoration:underline" href="./taller-aula.html">Resolver tres ejercicios →</a></article>
+  </div>
+          <details style="margin-block:1rem;max-width:56ch;line-height:1.55"><summary>Práctica · Preparar una cita</summary><p>Tu cita es el miércoles a las 10:00 en la oficina 3. Necesitas el justificante. ¿Qué apuntarías en tu calendario?</p><details><summary>Contrastar mi respuesta</summary><p>Incluye hora, fecha exacta, oficina y documento. Si solo te han dicho miércoles, confirma el día del mes y la dirección antes de viajar.</p></details><p><a href="./orientacion.html" referrerpolicy="no-referrer">Volver a orientación ↗</a></p></details>
+<nav class="guides" aria-label="Más recursos">
+<a href="./guia-web.html">Guía de aprendizaje</a>
+<a href="./curriculum-html/index.html">Material en cuatro idiomas</a><a href="./ai-lab.html">Laboratorio IA</a>
+<a href="./proyecto.html">Conoce el proyecto</a></nav></section>
 <section class="webgl-lab" data-webgl-lab>
   <h2>Laboratorio WebGL</h2>
   <p class="webgl-lab__lead">Una malla animada calculada en tu tarjeta gráfica. Sin imágenes, sin dependencias y sin enviar nada a ningún servidor.</p>
