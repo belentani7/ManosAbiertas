@@ -335,8 +335,8 @@ function lessonBody({ moduleDir, moduleTitle, level, language, title, meta, mark
   return `
 <a class="skip-link" href="#contenido">${escapeHtml(language.copy.skip)}</a>
 <header class="site-header">
-  <a class="brand" href="/${escapeHtml(language.lang)}">Manos Abiertas <span>Currículo abierto</span></a>
-  <nav aria-label="${escapeHtml(language.copy.catalog)}"><a href="../../index-${escapeHtml(language.code)}.html">${escapeHtml(language.copy.catalog)}</a><a href="../index-${escapeHtml(language.code)}.html">${escapeHtml(language.copy.levels)}</a><a href="/${escapeHtml(language.lang)}/curriculum/${escapeHtml(moduleDir)}">${escapeHtml(language.copy.interactive)}</a></nav>
+  <a class="brand" href="../../../index.html">Manos Abiertas <span>Currículo abierto</span></a>
+  <nav aria-label="${escapeHtml(language.copy.catalog)}"><a href="../../index-${escapeHtml(language.code)}.html">${escapeHtml(language.copy.catalog)}</a><a href="../index-${escapeHtml(language.code)}.html">${escapeHtml(language.copy.levels)}</a></nav>
 </header>
 <div class="page-grid">
   <aside class="lesson-aside">
@@ -382,8 +382,8 @@ function moduleBody({ moduleDir, titles, lang }) {
   const body = `
 <a class="skip-link" href="#contenido">${escapeHtml(language.copy.skip)}</a>
 <header class="site-header">
-  <a class="brand" href="/${escapeHtml(language.lang)}">Manos Abiertas <span>Currículo abierto</span></a>
-  <nav aria-label="${escapeHtml(language.copy.catalog)}"><a href="../index-${escapeHtml(lang)}.html">${escapeHtml(language.copy.catalog)}</a><a href="/${escapeHtml(language.lang)}/curriculum/${escapeHtml(moduleDir)}">${escapeHtml(language.copy.interactive)}</a></nav>
+  <a class="brand" href="../../index.html">Manos Abiertas <span>Currículo abierto</span></a>
+  <nav aria-label="${escapeHtml(language.copy.catalog)}"><a href="../index-${escapeHtml(lang)}.html">${escapeHtml(language.copy.catalog)}</a></nav>
 </header>
 <main id="contenido" class="module-main">
   <header class="lesson-heading">
@@ -424,7 +424,7 @@ function catalogBody({ modules, lang }) {
   )).join('');
   const body = `
 <a class="skip-link" href="#contenido">${escapeHtml(language.copy.skip)}</a>
-<header class="site-header"><a class="brand" href="/${escapeHtml(language.lang)}">Manos Abiertas <span>Currículo abierto</span></a></header>
+<header class="site-header"><a class="brand" href="../index.html">Manos Abiertas <span>Currículo abierto</span></a></header>
 <main id="contenido" class="module-main">
   <header class="lesson-heading"><p class="eyebrow">Manos Abiertas · ES · PT · CA · EN</p><h1>${escapeHtml(catalogCopy.title)}</h1><p>${escapeHtml(catalogCopy.intro)}</p></header>
   <nav class="language-picker" aria-label="${escapeHtml(language.copy.language)}"><span>${escapeHtml(language.copy.language)}:</span>${languageLinks}</nav>
@@ -447,7 +447,7 @@ function languageSelectorBody() {
   ).join('');
   const body = `
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
-<header class="site-header"><a class="brand" href="/es">Manos Abiertas <span>Currículo abierto</span></a></header>
+<header class="site-header"><a class="brand" href="../index.html">Manos Abiertas <span>Currículo abierto</span></a></header>
 <main id="contenido" class="module-main">
   <header class="lesson-heading"><p class="eyebrow">Manos Abiertas</p><h1>Currículo abierto de Inteligencia Artificial</h1><p>832 lecciones existentes en ocho módulos, 26 niveles y cuatro idiomas. Elige una edición para explorar el contenido completo.</p></header>
   <section aria-labelledby="language-title"><h2 id="language-title">Elige un idioma</h2><ol class="module-cards">${links}</ol></section>

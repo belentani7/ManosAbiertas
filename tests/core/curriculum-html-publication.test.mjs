@@ -54,14 +54,14 @@ test('publishes 832 complete lesson pages from the existing translated curriculu
     uniqueBodies.add(html);
 
     for (const [, href] of html.matchAll(/\bhref="([^"]+)"/g)) {
-      if (/^(?:https?:|mailto:|#|\/)/i.test(href)) {
+      if (/^(?:https?:|mailto:|#)/i.test(href)) {
         if (/^https?:/i.test(href)) {
           assert.match(html, new RegExp('href="' + href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '" target="_blank" rel="noopener noreferrer"'));
         }
         continue;
       }
       const localTarget = resolve(dirname(path), href.split('#', 1)[0]);
-      assert.ok(localTarget.startsWith(HTML_ROOT), `${relative(HTML_ROOT, path)} escapes the HTML publication: ${href}`);
+      assert.ok(localTarget.startsWith(HTML_ROOT + '/') || (localTarget === join(PROJECT_ROOT, 'public/index.html') && href === '../../../index.html'), `${relative(HTML_ROOT, path)} escapes the HTML publication: ${href}`);
       assert.ok(existsSync(localTarget), `${relative(HTML_ROOT, path)} has a broken local link: ${href}`);
     }
   }
@@ -108,4 +108,17 @@ test('escapes raw HTML and refuses executable Markdown links', () => {
   assert.match(rendered, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
   assert.match(rendered, /<p>enlace<\/p>/);
   assert.doesNotMatch(rendered, /<script\b|href="javascript:/i);
+});
+
+
+test('keeps global navigation within the deployed project', () => {
+  const home = join(PROJECT_ROOT, 'public/index.html');
+  for (const path of walk(HTML_ROOT).filter(p => p.endsWith('.html'))) {
+    const html = readFileSync(path, 'utf8');
+    const brand = html.match(/class="brand" href="([^"]+)"/)?.[1];
+    assert.ok(brand, path);
+    assert.equal(resolve(dirname(path), brand), home, path);
+    const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0] ?? '';
+    assert.doesNotMatch(header, /href="\//, path);
+  }
 });
